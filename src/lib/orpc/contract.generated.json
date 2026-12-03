@@ -61,6 +61,16 @@
       }
     },
     "admin": {
+      "aiAssist": {
+        "~orpc": {
+          "errorMap": {},
+          "meta": {},
+          "route": {
+            "method": "POST",
+            "path": "/admin/posts/ai-assist"
+          }
+        }
+      },
       "list": {
         "~orpc": {
           "errorMap": {},

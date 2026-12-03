@@ -1703,5 +1703,11 @@
   "dashboard_greeting_evening": "Good evening, {name}",
   "dashboard_writing_title": "Writing",
   "dashboard_writing_less": "Less",
-  "dashboard_writing_more": "More"
+  "dashboard_writing_more": "More",
+  "editor_ai_text": "Generate summary and tags",
+  "editor_ai_cover": "Generate cover",
+  "editor_ai_empty": "Add article content first.",
+  "editor_ai_quota": "Today’s AI quota has been reached.",
+  "editor_ai_disabled": "AI assistant is disabled.",
+  "editor_ai_failed": "AI generation failed. Please try again."
 }

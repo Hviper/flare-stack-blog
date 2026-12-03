@@ -2,6 +2,7 @@ import { env } from "cloudflare:workers";
 import {
   createAdminTestContext,
   createMockExecutionCtx,
+  createMockSession,
   seedAdminApiKey,
 } from "tests/test-utils";
 import { describe, expect, it } from "vitest";
@@ -95,6 +96,45 @@ async function createPostWithBody(
 }
 
 describe("Admin posts API for external editors", () => {
+  it("requires an admin and reports that AI is disabled by default", async () => {
+    const input = { kind: "text", content: "Hello" };
+    const rejected = await callAdminApi("invalid", "/admin/posts/ai-assist", {
+      method: "POST",
+      body: input,
+    });
+    expect([401, 403]).toContain(rejected.status);
+    const apiKey = await seedAdminApiKey();
+    const response = await callAdminApi(apiKey, "/admin/posts/ai-assist", {
+      method: "POST",
+      body: input,
+    });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ status: "disabled" });
+  });
+
+  it("refuses AI assistance to a signed-in non-admin", async () => {
+    const request = new Request(
+      "http://localhost:3000/api/admin/posts/ai-assist",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind: "text", content: "Hello" }),
+      },
+    );
+    const context = createApiContext(
+      request.headers,
+      env,
+      createMockExecutionCtx(),
+    );
+    const auth = {
+      api: { getSession: async () => createMockSession() },
+    } as never;
+    const { response } = await openAPIHandler.handle(request, {
+      prefix: "/api",
+      context: { ...context, getAuth: async () => auth },
+    });
+    expect(response?.status).toBe(403);
+  });
   it("creates a new draft when the request carries content", async () => {
     const apiKey = await seedAdminApiKey();
 

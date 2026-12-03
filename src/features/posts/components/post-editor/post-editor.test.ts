@@ -24,6 +24,7 @@ import type { PostEditorData, PostEditorProps, PostEditorSave } from "./types";
 
 const publish = vi.hoisted(() => vi.fn());
 const discardChanges = vi.hoisted(() => vi.fn());
+const aiAssist = vi.hoisted(() => vi.fn());
 
 vi.mock("@/lib/toast", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
@@ -32,7 +33,7 @@ vi.mock("@/lib/orpc", async (importOriginal) => {
   return {
     ...original,
     orpcClient: {
-      posts: { admin: { publish, discardChanges } },
+      posts: { admin: { publish, discardChanges, aiAssist } },
     },
   };
 });
@@ -53,6 +54,7 @@ vi.mock("@/hooks/use-motion", async (importOriginal) => ({
 beforeEach(() => {
   publish.mockReset();
   discardChanges.mockReset();
+  aiAssist.mockReset();
   vi.mocked(toast.success).mockClear();
   vi.mocked(toast.error).mockClear();
 });
@@ -185,6 +187,27 @@ function typeInto(editor: Editor, text: string) {
 }
 
 const AUTOSAVE_WAIT = { timeout: 4000 };
+
+it("does not generate AI content while editing or autosaving", async () => {
+  const onSave = vi.fn<PostEditorSave>(async () => {});
+  const editor = await renderPostEditorPage(onSave, () => ({
+    ...INITIAL,
+    summary: "Existing",
+    tagIds: [1],
+    coverMediaId: 1,
+    cover: {
+      id: 1,
+      key: "cover",
+      url: "/images/cover",
+      fileName: "cover.jpg",
+      width: null,
+      height: null,
+    },
+  }));
+  typeInto(editor, "changed");
+  await waitFor(() => expect(onSave).toHaveBeenCalled(), AUTOSAVE_WAIT);
+  expect(aiAssist).not.toHaveBeenCalled();
+});
 
 it("saves the post without an unfilled image placeholder", async () => {
   const onSave = vi.fn<PostEditorSave>(async () => {});

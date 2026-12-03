@@ -4,6 +4,7 @@ import TextareaAutosize from "react-textarea-autosize";
 import DatePicker from "@/components/ui/date-picker";
 import { FormField } from "@/components/ui/form-field";
 import { Spinner } from "@/components/ui/spinner";
+import { Button } from "@/components/ui/button";
 import { CategorySelect } from "@/features/categories/components/category-select";
 import { pickedPublishDate } from "@/features/posts/utils/date";
 import {
@@ -23,6 +24,8 @@ interface PostEditorMetadataProps {
   slugTaken: boolean;
   onPostChange: (updates: Partial<PostEditorData>) => void;
   onGenerateSlug: () => void;
+  onAiGenerate: (kind: "text" | "image") => void;
+  aiBusy: boolean;
 }
 
 export function PostEditorMetadata({
@@ -31,6 +34,8 @@ export function PostEditorMetadata({
   slugTaken,
   onPostChange,
   onGenerateSlug,
+  onAiGenerate,
+  aiBusy,
 }: PostEditorMetadataProps) {
   const slugError = !isValidPostSlug(post.slug ?? "")
     ? isReservedPostSlug((post.slug ?? "").trim())
@@ -42,6 +47,22 @@ export function PostEditorMetadata({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5 custom-scrollbar">
+        <div className="flex gap-2">
+          <Button
+            size="sm"
+            disabled={aiBusy}
+            onClick={() => onAiGenerate("text")}
+          >
+            {m.editor_ai_text()}
+          </Button>
+          <Button
+            size="sm"
+            disabled={aiBusy}
+            onClick={() => onAiGenerate("image")}
+          >
+            {m.editor_ai_cover()}
+          </Button>
+        </div>
         <PostEditorCover
           cover={post.cover}
           onChange={(next) => onPostChange(next)}

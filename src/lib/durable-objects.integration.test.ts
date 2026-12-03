@@ -9,6 +9,21 @@ vi.mock("@/lib/turnstile", () => ({
 
 describe("Durable Objects Integration", () => {
   describe("RateLimiter", () => {
+    it("enforces separate AI limits across concurrent requests and UTC days", async () => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date("2026-12-03T23:59:59Z"));
+      const limiter = exports.RateLimiter.getByName("ai-quota-test");
+      const results = await Promise.all(
+        Array.from({ length: 30 }, () => limiter.tryConsumeAiQuota("text", 20)),
+      );
+      expect(results.filter(Boolean)).toHaveLength(20);
+      const images = await Promise.all(
+        Array.from({ length: 8 }, () => limiter.tryConsumeAiQuota("image", 5)),
+      );
+      expect(images.filter(Boolean)).toHaveLength(5);
+      vi.setSystemTime(new Date("2026-12-04T00:00:00Z"));
+      expect(await limiter.tryConsumeAiQuota("text", 20)).toBe(true);
+    });
     beforeEach(() => {
       vi.useFakeTimers();
     });

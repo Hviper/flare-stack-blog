@@ -86,12 +86,37 @@ export class RateLimiter extends DurableObject {
     };
   }
 
+  tryConsumeAiQuota(kind: "text" | "image", limit: number): boolean {
+    if (kind !== "text" && kind !== "image") return false;
+    if (!Number.isInteger(limit) || limit < 1) return false;
+    limit = Math.min(limit, kind === "text" ? 20 : 5);
+    const column = kind === "text" ? "text_count" : "image_count";
+    const sql = this.ctx.storage.sql;
+    sql.exec(`CREATE TABLE IF NOT EXISTS daily_ai_quota (
+      day_utc TEXT PRIMARY KEY,
+      text_count INTEGER NOT NULL DEFAULT 0,
+      image_count INTEGER NOT NULL DEFAULT 0
+    )`);
+    const day = new Date().toISOString().slice(0, 10);
+    return (
+      sql
+        .exec<{ day_utc: string }>(
+          `INSERT INTO daily_ai_quota (day_utc, ${column}) VALUES (?, 1)
+       ON CONFLICT(day_utc) DO UPDATE SET ${column} = ${column} + 1
+       WHERE ${column} < ? RETURNING day_utc`,
+          day,
+          limit,
+        )
+        .toArray().length === 1
+    );
+  }
+
   // 清理不活跃的数据
   async alarm() {
     const now = Date.now();
     if (now - this.state.lastRefill > this.CLEANUP_INTERVAL) {
       await this.ctx.storage.deleteAlarm();
-      await this.ctx.storage.deleteAll();
+      await this.ctx.storage.delete("bucket");
     } else {
       await this.ctx.storage.setAlarm(now + this.CLEANUP_INTERVAL);
     }

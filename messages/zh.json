@@ -1668,5 +1668,11 @@
   "dashboard_greeting_evening": "晚上好，{name}",
   "dashboard_writing_title": "写作记录",
   "dashboard_writing_less": "少",
-  "dashboard_writing_more": "多"
+  "dashboard_writing_more": "多",
+  "editor_ai_text": "生成摘要和标签",
+  "editor_ai_cover": "生成封面",
+  "editor_ai_empty": "请先填写文章正文。",
+  "editor_ai_quota": "今日 AI 额度保护已触发。",
+  "editor_ai_disabled": "AI 助手当前已关闭。",
+  "editor_ai_failed": "AI 生成失败，请稍后重试。"
 }

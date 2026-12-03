@@ -59,6 +59,10 @@ export default defineConfig((ctx) => {
                 ]),
           ],
       env: {
+        AI: bindings.ai(),
+        AI_ASSISTANT_ENABLED: bindings.text(
+          !isTest && env.AI_ASSISTANT_ENABLED === "true" ? "true" : "false",
+        ),
         DB: bindings.d1({ id: d1DatabaseId }),
         KV: bindings.kv({ id: kvNamespaceId }),
         R2: bindings.r2({ name: bucketName }),
