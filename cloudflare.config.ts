@@ -34,27 +34,30 @@ export default defineConfig((ctx) => {
       cache: { enabled: true },
       observability: { enabled: true },
       ...(domain && !useRoutes ? { domains: [domain] } : {}),
-      triggers: [
-        triggers.scheduled({ schedule: "15 0 * * *" }),
-        ...(domain && useRoutes
-          ? [
-              triggers.fetch({
-                pattern: `${domain}/*`,
-                zone: env.ZONE_NAME?.trim() || getDomain(domain) || domain,
-              }),
-            ]
-          : []),
-        ...(isTest
-          ? []
-          : [
-              triggers.queue({
-                name: queueName,
-                maxBatchSize: 10,
-                maxBatchTimeout: 5,
-                maxRetries: 3,
-              }),
-            ]),
-      ],
+      // Previews cannot receive cron, queue, or production route triggers.
+      triggers: ctx.isPreview
+        ? []
+        : [
+            triggers.scheduled({ schedule: "15 0 * * *" }),
+            ...(domain && useRoutes
+              ? [
+                  triggers.fetch({
+                    pattern: `${domain}/*`,
+                    zone: env.ZONE_NAME?.trim() || getDomain(domain) || domain,
+                  }),
+                ]
+              : []),
+            ...(isTest
+              ? []
+              : [
+                  triggers.queue({
+                    name: queueName,
+                    maxBatchSize: 10,
+                    maxBatchTimeout: 5,
+                    maxRetries: 3,
+                  }),
+                ]),
+          ],
       env: {
         DB: bindings.d1({ id: d1DatabaseId }),
         KV: bindings.kv({ id: kvNamespaceId }),
