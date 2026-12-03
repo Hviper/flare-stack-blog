@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Virtual Office - Voxel Sandbox</title>
+    <title>虚拟书房 · Hviper</title>
     <style>
       html,
       body {
@@ -11,16 +11,15 @@
         height: 100%;
         margin: 0;
         overflow: hidden;
-        background: #10131a;
+        background: #171310;
         font-family:
-          Inter,
-          ui-sans-serif,
-          system-ui,
+          "PingFang SC",
+          "Noto Sans SC",
           -apple-system,
           BlinkMacSystemFont,
           "Segoe UI",
           sans-serif;
-        color: #f6fbff;
+        color: #f7f1e8;
       }
 
       canvas {
@@ -37,9 +36,9 @@
         align-items: center;
         gap: 28px;
         padding: 12px 18px;
-        border: 1px solid rgba(255, 255, 255, 0.18);
-        background: rgba(14, 20, 31, 0.58);
-        box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+        border: 1px solid rgba(255, 235, 205, 0.18);
+        background: rgba(26, 21, 16, 0.58);
+        box-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
         backdrop-filter: blur(14px);
         border-radius: 8px;
         pointer-events: none;
@@ -48,46 +47,15 @@
       #hud .title {
         font-size: 15px;
         font-weight: 800;
-        letter-spacing: 0;
         line-height: 1;
         white-space: nowrap;
       }
 
       #hud .sub {
         margin-top: 4px;
-        color: rgba(232, 244, 255, 0.7);
+        color: rgba(240, 228, 208, 0.7);
         font-size: 12px;
         white-space: nowrap;
-      }
-
-      #hud .status {
-        min-width: 172px;
-        color: #9cf8c5;
-        font-weight: 700;
-        font-size: 13px;
-        text-align: right;
-        white-space: nowrap;
-      }
-
-      #findWenjuan {
-        position: fixed;
-        top: 18px;
-        right: 18px;
-        z-index: 11;
-        height: 44px;
-        padding: 0 16px;
-        border: 1px solid rgba(255, 255, 255, 0.22);
-        border-radius: 8px;
-        background: rgba(255, 221, 99, 0.88);
-        color: #17140a;
-        font-weight: 800;
-        cursor: pointer;
-        box-shadow: 0 14px 30px rgba(0, 0, 0, 0.24);
-        backdrop-filter: blur(10px);
-      }
-
-      #findWenjuan:hover {
-        background: #ffe983;
       }
 
       #hint {
@@ -96,13 +64,29 @@
         bottom: 16px;
         z-index: 10;
         padding: 9px 11px;
-        border: 1px solid rgba(255, 255, 255, 0.13);
+        border: 1px solid rgba(255, 235, 205, 0.13);
         border-radius: 8px;
-        background: rgba(14, 20, 31, 0.5);
-        color: rgba(242, 248, 255, 0.7);
+        background: rgba(26, 21, 16, 0.5);
+        color: rgba(240, 228, 208, 0.7);
         font-size: 12px;
         backdrop-filter: blur(10px);
         pointer-events: none;
+      }
+
+      #source {
+        position: fixed;
+        right: 18px;
+        bottom: 16px;
+        z-index: 10;
+        padding: 9px 11px;
+        border: 1px solid rgba(255, 235, 205, 0.13);
+        border-radius: 8px;
+        background: rgba(26, 21, 16, 0.5);
+        color: rgba(240, 228, 208, 0.6);
+        font-size: 12px;
+        backdrop-filter: blur(10px);
+        pointer-events: none;
+        max-width: 44vw;
       }
 
       #backToBlog {
@@ -114,25 +98,21 @@
         align-items: center;
         min-height: 44px;
         padding: 0 14px;
-        border: 1px solid rgba(255, 255, 255, 0.22);
+        border: 1px solid rgba(255, 235, 205, 0.22);
         border-radius: 8px;
-        background: #1c2634;
-        color: #f6fbff;
+        background: #241d16;
+        color: #f7f1e8;
         text-decoration: none;
         font-size: 14px;
         font-weight: 700;
       }
 
       #backToBlog:hover {
-        background: #303e50;
+        background: #3a2e22;
       }
       :focus-visible {
-        outline: 3px solid #ffe983;
+        outline: 3px solid #ffd983;
         outline-offset: 4px;
-      }
-      #findWenjuan:disabled {
-        opacity: 0.6;
-        cursor: wait;
       }
 
       .load-status {
@@ -145,7 +125,7 @@
         width: min(400px, calc(100% - 32px));
         padding: 18px;
         border-radius: 8px;
-        background: #1c2634;
+        background: #241d16;
         text-align: center;
         line-height: 1.6;
       }
@@ -153,59 +133,48 @@
       @media (max-width: 980px) {
         #hud {
           top: 76px;
-          left: 12px;
-          right: 12px;
-          transform: none;
-          justify-content: space-between;
-          flex-wrap: wrap;
-          gap: 8px 12px;
-          padding: 12px;
+          left: 50%;
+          right: auto;
+          transform: translateX(-50%);
+          max-width: calc(100% - 24px);
+          justify-content: center;
+          padding: 10px 14px;
         }
 
         #backToBlog {
           left: 12px;
         }
 
-        #hud .status {
-          min-width: 0;
-          font-size: 12px;
-        }
-
-        #findWenjuan {
-          right: 12px;
-        }
-
         #hint {
           display: none;
+        }
+
+        #source {
+          right: 12px;
+          bottom: 14px;
+          max-width: 60vw;
         }
       }
     </style>
   </head>
   <body>
-    <a id="backToBlog" href="/">← Blog</a>
+    <a id="backToBlog" href="/">← 返回博客</a>
     <div id="hud">
       <div>
-        <div class="title">VIRTUAL OFFICE</div>
-        <div class="sub">
-          Employees Online: <span id="employeeCount">28</span>
-        </div>
-      </div>
-      <div class="status">
-        Wenjuan Status: <span id="wenjuanStatus">BUSY</span>
+        <div class="title">HVIPER 的书房</div>
+        <div class="sub">欢迎来到我的书房</div>
       </div>
     </div>
-    <button id="findWenjuan" type="button" disabled>Find Wenjuan</button>
     <div id="loadStatus" class="load-status" role="status">
-      Loading the virtual office… If loading continues, check the connection to
-      jsDelivr and reload.
+      正在加载虚拟书房……若持续无响应，请检查网络后重试。
     </div>
     <noscript
       ><div class="load-status">
-        JavaScript and WebGL are required to explore this office. Use the Blog
-        link to return.
+        浏览虚拟书房需要启用 JavaScript 与 WebGL，可通过「返回博客」离开本页。
       </div></noscript
     >
-    <div id="hint">Drag to rotate - wheel to zoom - right drag to pan</div>
+    <div id="hint">拖动旋转 · 滚轮缩放 · 右键拖动平移</div>
+    <div id="source">3D 场景基于一段公开分享的 Three.js 体素办公室示例改编</div>
 
     <script type="importmap">
       {
@@ -217,7 +186,6 @@
     </script>
     <script type="module">
       const loadStatus = document.getElementById("loadStatus");
-      const findButton = document.getElementById("findWenjuan");
       try {
         const THREE = await import("three");
         const { OrbitControls } =
@@ -227,8 +195,8 @@
         );
 
         const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x10131a);
-        scene.fog = new THREE.Fog(0x10131a, 42, 92);
+        scene.background = new THREE.Color(0x171310);
+        scene.fog = new THREE.Fog(0x171310, 26, 62);
 
         const renderer = new THREE.WebGLRenderer({
           antialias: true,
@@ -241,16 +209,15 @@
         renderer.domElement.setAttribute("role", "img");
         renderer.domElement.setAttribute(
           "aria-label",
-          "3D virtual office with 28 simulated characters. Drag to rotate, pinch or scroll to zoom, two-finger or right drag to pan.",
+          "Hviper 的三维虚拟书房：木地板、书桌、书架与暖色灯光。拖动旋转，滚轮或双指缩放，右键拖动平移。",
         );
         document.body.appendChild(renderer.domElement);
         renderer.domElement.addEventListener("webglcontextlost", (event) => {
           event.preventDefault();
           renderer.setAnimationLoop(null);
           loadStatus.textContent =
-            "The 3D view stopped because WebGL was interrupted. Reload to try again, or return to the blog.";
+            "3D 画面因 WebGL 中断而停止。可刷新重试，或返回博客。";
           loadStatus.hidden = false;
-          findButton.disabled = true;
         });
 
         const camera = new THREE.PerspectiveCamera(
@@ -259,86 +226,100 @@
           0.1,
           180,
         );
-        camera.position.set(34, 34, 34);
+        camera.position.set(12, 6.6, 10.5);
+        if (window.innerWidth < 640) camera.position.set(16.5, 9, 14.5);
 
         const controls = new OrbitControls(camera, renderer.domElement);
-        controls.target.set(0, 0, 0);
+        controls.target.set(0, 1.7, -1.4);
         controls.enableDamping = true;
         controls.dampingFactor = 0.08;
-        controls.minDistance = 18;
-        controls.maxDistance = 74;
-        controls.maxPolarAngle = Math.PI * 0.47;
-        controls.minPolarAngle = Math.PI * 0.18;
+        controls.minDistance = 6;
+        controls.maxDistance = 26;
+        controls.maxPolarAngle = Math.PI * 0.49;
+        controls.minPolarAngle = Math.PI * 0.12;
         controls.screenSpacePanning = false;
         controls.update();
 
-        const hemi = new THREE.HemisphereLight(0xddeeff, 0x283141, 2.2);
+        const hemi = new THREE.HemisphereLight(0xffe7c4, 0x2a2118, 1.6);
         scene.add(hemi);
 
-        const sun = new THREE.DirectionalLight(0xffffff, 2.5);
-        sun.position.set(18, 34, 18);
+        const sun = new THREE.DirectionalLight(0xffd9a8, 2.1);
+        sun.position.set(6, 12, 4);
         sun.castShadow = true;
         sun.shadow.mapSize.set(2048, 2048);
-        sun.shadow.camera.left = -40;
-        sun.shadow.camera.right = 40;
-        sun.shadow.camera.top = 40;
-        sun.shadow.camera.bottom = -40;
+        sun.shadow.camera.left = -18;
+        sun.shadow.camera.right = 18;
+        sun.shadow.camera.top = 18;
+        sun.shadow.camera.bottom = -18;
         scene.add(sun);
 
-        const fill = new THREE.DirectionalLight(0x9bc7ff, 0.7);
-        fill.position.set(-22, 18, -16);
+        const fill = new THREE.DirectionalLight(0x9db6d9, 0.45);
+        fill.position.set(-10, 8, -8);
         scene.add(fill);
 
+        // Cozy lamp beside the desk; its glow breathes slightly when motion
+        // is allowed.
+        const lamp = new THREE.PointLight(0xffb257, 1.5, 16, 2);
+        lamp.position.set(2.6, 2.5, 1.4);
+        scene.add(lamp);
+
         const mats = {
-          floor: new THREE.MeshStandardMaterial({
-            color: 0x303846,
+          floorWood: new THREE.MeshStandardMaterial({
+            color: 0x8a6440,
+            roughness: 0.86,
+          }),
+          floorWoodAlt: new THREE.MeshStandardMaterial({
+            color: 0x74563a,
             roughness: 0.88,
           }),
-          floorAlt: new THREE.MeshStandardMaterial({
-            color: 0x273140,
-            roughness: 0.9,
-          }),
           wall: new THREE.MeshStandardMaterial({
-            color: 0xdde6ed,
-            roughness: 0.75,
+            color: 0xd9c6ab,
+            roughness: 0.85,
           }),
-          glass: new THREE.MeshStandardMaterial({
-            color: 0x9ed8ff,
-            transparent: true,
-            opacity: 0.28,
-            roughness: 0.22,
-            metalness: 0.08,
+          wallWarm: new THREE.MeshStandardMaterial({
+            color: 0xc4a482,
+            roughness: 0.88,
           }),
           desk: new THREE.MeshStandardMaterial({
-            color: 0xa9794b,
-            roughness: 0.82,
-          }),
-          deskDark: new THREE.MeshStandardMaterial({
-            color: 0x6d533a,
-            roughness: 0.78,
-          }),
-          chair: new THREE.MeshStandardMaterial({
-            color: 0x354353,
+            color: 0x9c6f44,
             roughness: 0.8,
           }),
+          deskDark: new THREE.MeshStandardMaterial({
+            color: 0x63482e,
+            roughness: 0.78,
+          }),
+          shelf: new THREE.MeshStandardMaterial({
+            color: 0x7a5233,
+            roughness: 0.82,
+          }),
+          bookA: new THREE.MeshStandardMaterial({
+            color: 0xa84a3f,
+            roughness: 0.9,
+          }),
+          bookB: new THREE.MeshStandardMaterial({
+            color: 0x3f6ea8,
+            roughness: 0.9,
+          }),
+          bookC: new THREE.MeshStandardMaterial({
+            color: 0xd9a441,
+            roughness: 0.9,
+          }),
+          bookD: new THREE.MeshStandardMaterial({
+            color: 0x4f8a5c,
+            roughness: 0.9,
+          }),
+          bookE: new THREE.MeshStandardMaterial({
+            color: 0x7a5c9e,
+            roughness: 0.9,
+          }),
           monitor: new THREE.MeshStandardMaterial({
-            color: 0x161c25,
+            color: 0x1b1a18,
             roughness: 0.55,
           }),
-          screenBlue: new THREE.MeshStandardMaterial({
+          screen: new THREE.MeshStandardMaterial({
             color: 0x42c7ff,
-            emissive: 0x1677b5,
-            emissiveIntensity: 0.8,
-          }),
-          screenGreen: new THREE.MeshStandardMaterial({
-            color: 0x69f2a7,
-            emissive: 0x28a05d,
-            emissiveIntensity: 0.7,
-          }),
-          screenPink: new THREE.MeshStandardMaterial({
-            color: 0xff88d0,
-            emissive: 0xa43779,
-            emissiveIntensity: 0.55,
+            emissive: 0x1d6f9e,
+            emissiveIntensity: 0.85,
           }),
           metal: new THREE.MeshStandardMaterial({
             color: 0x8a97a8,
@@ -357,40 +338,70 @@
             color: 0xb35d3f,
             roughness: 0.82,
           }),
-          whiteboard: new THREE.MeshStandardMaterial({
-            color: 0xf5fbff,
-            roughness: 0.5,
+          rug: new THREE.MeshStandardMaterial({
+            color: 0x9e4a4a,
+            roughness: 0.95,
+          }),
+          rugEdge: new THREE.MeshStandardMaterial({
+            color: 0xd9c184,
+            roughness: 0.95,
           }),
           coffee: new THREE.MeshStandardMaterial({
             color: 0x4d3324,
             roughness: 0.75,
           }),
-          wenjuan: new THREE.MeshStandardMaterial({
-            color: 0xffcf47,
-            roughness: 0.66,
+          steam: new THREE.MeshBasicMaterial({
+            color: 0xf4ece0,
+            transparent: true,
+            opacity: 0.4,
           }),
-          skin: new THREE.MeshStandardMaterial({
-            color: 0xffc59d,
-            roughness: 0.76,
+          lampWarm: new THREE.MeshStandardMaterial({
+            color: 0xffd9a0,
+            emissive: 0xffb257,
+            emissiveIntensity: 1.1,
+            roughness: 0.6,
           }),
-          darkHair: new THREE.MeshStandardMaterial({
-            color: 0x20232a,
+          lampShade: new THREE.MeshStandardMaterial({
+            color: 0xe8b46a,
+            roughness: 0.7,
+          }),
+          lampBase: new THREE.MeshStandardMaterial({
+            color: 0x5c5044,
+            roughness: 0.6,
+            metalness: 0.3,
+          }),
+          windowGlass: new THREE.MeshStandardMaterial({
+            color: 0xbfd8e8,
+            transparent: true,
+            opacity: 0.35,
+            roughness: 0.2,
+            metalness: 0.08,
+          }),
+          nightSky: new THREE.MeshStandardMaterial({
+            color: 0x1a2a3c,
+            roughness: 1,
+          }),
+          windowFrame: new THREE.MeshStandardMaterial({
+            color: 0x5c5044,
+            roughness: 0.65,
+          }),
+          chair: new THREE.MeshStandardMaterial({
+            color: 0x5c422e,
+            roughness: 0.85,
+          }),
+          pad: new THREE.MeshStandardMaterial({
+            color: 0x2e2a26,
             roughness: 0.9,
           }),
-          labelBg: new THREE.MeshBasicMaterial({
-            color: 0x111827,
-            transparent: true,
-            opacity: 0.72,
+          plate: new THREE.MeshStandardMaterial({
+            color: 0xe8e2d6,
+            roughness: 0.6,
           }),
         };
 
         const boxGeo = new THREE.BoxGeometry(1, 1, 1);
-        const employeeCountEl = document.getElementById("employeeCount");
-        const wenjuanStatusEl = document.getElementById("wenjuanStatus");
-        employeeCountEl.textContent = "0";
-
-        const office = new THREE.Group();
-        scene.add(office);
+        const room = new THREE.Group();
+        scene.add(room);
 
         function cube(
           parent,
@@ -426,66 +437,18 @@
           return texture;
         }
 
-        function makeTextSprite(text, options = {}) {
-          const color = options.color || "#f7fbff";
-          const bg = options.bg || "rgba(17,24,39,0.78)";
-          const border = options.border || "rgba(255,255,255,0.22)";
-          const fontSize = options.fontSize || 34;
+        function makeSign(text, color = "#241d16", bg = "#f7f1e8") {
           const texture = makeCanvasTexture((ctx, w, h) => {
-            ctx.clearRect(0, 0, w, h);
             ctx.fillStyle = bg;
-            ctx.strokeStyle = border;
-            ctx.lineWidth = 4;
-            roundRect(ctx, 8, 14, w - 16, h - 28, 14);
-            ctx.fill();
-            ctx.stroke();
-            ctx.font = `800 ${fontSize}px Arial`;
+            ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = color;
+            ctx.font = "900 30px Arial";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
-            ctx.fillStyle = color;
-            ctx.fillText(text, w / 2, h / 2 + 2);
+            ctx.fillText(text, w / 2, h / 2);
           });
-          const sprite = new THREE.Sprite(
-            new THREE.SpriteMaterial({
-              map: texture,
-              transparent: true,
-              depthWrite: false,
-            }),
-          );
-          sprite.scale.set(options.scaleX || 2.8, options.scaleY || 1.05, 1);
-          return sprite;
-        }
-
-        function roundRect(ctx, x, y, w, h, r) {
-          ctx.beginPath();
-          ctx.moveTo(x + r, y);
-          ctx.lineTo(x + w - r, y);
-          ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-          ctx.lineTo(x + w, y + h - r);
-          ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-          ctx.lineTo(x + r, y + h);
-          ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-          ctx.lineTo(x, y + r);
-          ctx.quadraticCurveTo(x, y, x + r, y);
-          ctx.closePath();
-        }
-
-        function makeSign(text, color = "#111827", bg = "#f7fbff") {
-          const texture = makeCanvasTexture(
-            (ctx, w, h) => {
-              ctx.fillStyle = bg;
-              ctx.fillRect(0, 0, w, h);
-              ctx.fillStyle = color;
-              ctx.font = "900 30px Arial";
-              ctx.textAlign = "center";
-              ctx.textBaseline = "middle";
-              ctx.fillText(text, w / 2, h / 2);
-            },
-            256,
-            96,
-          );
           return new THREE.Mesh(
-            new THREE.PlaneGeometry(4, 1.5),
+            new THREE.PlaneGeometry(2.4, 0.9),
             new THREE.MeshBasicMaterial({
               map: texture,
               side: THREE.DoubleSide,
@@ -493,926 +456,300 @@
           );
         }
 
-        function buildOffice() {
-          cube(office, 0, -0.08, 0, 58, 0.16, 38, mats.floor, false, true);
-
-          for (let x = -27; x <= 27; x += 4) {
-            for (let z = -17; z <= 17; z += 4) {
-              const alt = ((x + z) / 4) % 2 === 0;
+        function buildRoom() {
+          // Wooden plank floor with alternating tones.
+          cube(room, 0, -0.1, 0, 22, 0.2, 16, mats.floorWood, false, true);
+          for (let x = -10; x <= 10; x += 2) {
+            for (let z = -7; z <= 7; z += 2) {
+              const alt = ((x + z) / 2) % 2 === 0;
               cube(
-                office,
+                room,
                 x,
                 0.01,
                 z,
-                3.8,
+                1.9,
                 0.04,
-                3.8,
-                alt ? mats.floorAlt : mats.floor,
+                1.9,
+                alt ? mats.floorWoodAlt : mats.floorWood,
                 false,
                 true,
               );
             }
           }
 
-          cube(office, 0, 2.05, -19, 58.8, 4.1, 0.35, mats.wall, false, true);
-          cube(office, -29, 2.05, 0, 0.35, 4.1, 38.8, mats.wall, false, true);
-          cube(office, 29, 2.05, 0, 0.35, 4.1, 38.8, mats.wall, false, true);
-          cube(office, 0, 0.1, 19.1, 58.8, 0.2, 0.35, mats.metal, false, true);
+          // Walls: two interior walls, baseboards.
+          cube(room, 0, 3, -8, 22.4, 6, 0.35, mats.wall, false, true);
+          cube(room, -11, 3, 0, 0.35, 6, 16.4, mats.wallWarm, false, true);
+          cube(room, 0, 0.25, -7.8, 22, 0.5, 0.18, mats.deskDark, false, true);
+          cube(room, -10.8, 0.25, 0, 0.18, 0.5, 16, mats.deskDark, false, true);
 
-          addZoneSign("DATA TEAM", -18, -18.78, 0x77e2ff);
-          addZoneSign("ATV TEAM", 2, -18.78, 0xffda6b);
-          addZoneSign("AI TEAM", 20, -18.78, 0xa7ffbd);
-          addZoneSign("MEETING ROOM", -24.6, 5, 0xffffff, Math.PI / 2);
-          addZoneSign("COFFEE", 27.8, 12, 0xffffff, -Math.PI / 2);
-
-          addDesks();
-          addMeetingRoom();
-          addCoffeeArea();
-          addDiscussionArea();
-          addPlantsAndCabinets();
-          addCorridorMarkers();
-        }
-
-        function addZoneSign(text, x, z, color, rotY = 0) {
-          const sign = makeSign(
-            text,
-            "#10131a",
-            `#${color.toString(16).padStart(6, "0")}`,
-          );
-          sign.position.set(x, 3.35, z);
-          sign.rotation.y = rotY;
-          office.add(sign);
-        }
-
-        function addDesks() {
-          const rows = [-11, -5, 1, 7];
-          const cols = [-20, -13, -6, 5, 12, 19];
-          rows.forEach((z, row) => {
-            cols.forEach((x, col) => {
-              const flip = row % 2 === 1;
-              addDeskCluster(x, z, flip, (row + col) % 3);
-            });
-          });
-        }
-
-        function addDeskCluster(x, z, flip, screenMode) {
-          cube(office, x, 0.55, z, 2.8, 0.22, 1.35, mats.desk, true, true);
+          // Night window on the back wall with a warm sill.
+          const windowGroup = new THREE.Group();
+          room.add(windowGroup);
           cube(
-            office,
-            x - 1.16,
-            0.27,
-            z - 0.46,
-            0.18,
-            0.55,
-            0.18,
-            mats.deskDark,
-          );
-          cube(
-            office,
-            x + 1.16,
-            0.27,
-            z - 0.46,
-            0.18,
-            0.55,
-            0.18,
-            mats.deskDark,
-          );
-          cube(
-            office,
-            x - 1.16,
-            0.27,
-            z + 0.46,
-            0.18,
-            0.55,
-            0.18,
-            mats.deskDark,
-          );
-          cube(
-            office,
-            x + 1.16,
-            0.27,
-            z + 0.46,
-            0.18,
-            0.55,
-            0.18,
-            mats.deskDark,
-          );
-
-          const dir = flip ? -1 : 1;
-          cube(office, x, 1.05, z + dir * 0.34, 0.12, 0.45, 0.12, mats.monitor);
-          cube(
-            office,
-            x,
-            1.48,
-            z + dir * 0.43,
-            0.92,
-            0.55,
-            0.08,
-            screenMode === 0
-              ? mats.screenBlue
-              : screenMode === 1
-                ? mats.screenGreen
-                : mats.screenPink,
-          );
-          cube(
-            office,
-            x - 0.5,
-            0.74,
-            z - dir * 0.06,
-            0.68,
-            0.07,
-            0.24,
-            mats.monitor,
-          );
-
-          cube(office, x, 0.46, z - dir * 1.26, 0.78, 0.18, 0.78, mats.chair);
-          cube(office, x, 0.93, z - dir * 1.56, 0.78, 0.92, 0.16, mats.chair);
-          cube(office, x, 0.22, z - dir * 1.26, 0.22, 0.4, 0.22, mats.metal);
-        }
-
-        function addMeetingRoom() {
-          const group = new THREE.Group();
-          office.add(group);
-          cube(group, -22, 0.05, 10, 12, 0.1, 11, mats.floorAlt, false, true);
-          cube(group, -28, 2, 10, 0.18, 4, 11.2, mats.glass, false, true);
-          cube(group, -22, 2, 15.5, 12, 4, 0.18, mats.glass, false, true);
-          cube(group, -16, 2, 10, 0.18, 4, 11.2, mats.glass, false, true);
-          cube(group, -22, 0.72, 10, 6.2, 0.3, 2.2, mats.desk);
-          [-24.8, -22.8, -20.8, -18.8].forEach((x) => {
-            cube(group, x, 0.48, 8.1, 0.72, 0.2, 0.72, mats.chair);
-            cube(group, x, 0.48, 11.9, 0.72, 0.2, 0.72, mats.chair);
-          });
-          cube(
-            group,
-            -15.88,
-            2.1,
-            5.2,
+            windowGroup,
+            2.4,
+            2.6,
+            -7.7,
+            4.2,
+            3,
             0.12,
-            2.1,
-            4.5,
-            mats.whiteboard,
+            mats.nightSky,
+            false,
             true,
+          );
+          for (let i = 0; i < 6; i++) {
+            const star = new THREE.Mesh(
+              boxGeo,
+              new THREE.MeshBasicMaterial({ color: 0xf4e3b0 }),
+            );
+            star.position.set(
+              1.3 + (((i * 37) % 33) / 33) * 3.6,
+              1.9 + (((i * 53) % 17) / 17) * 2.4,
+              -7.62,
+            );
+            star.scale.setScalar(0.09 + (i % 3) * 0.035);
+            windowGroup.add(star);
+          }
+          cube(
+            windowGroup,
+            2.4,
+            2.6,
+            -7.66,
+            4.4,
+            3.2,
+            0.08,
+            mats.windowGlass,
+            false,
+            true,
+          );
+          cube(windowGroup, 2.4, 2.6, -7.6, 4.4, 0.18, 0.14, mats.windowFrame);
+          cube(windowGroup, 2.4, 2.6, -7.6, 0.18, 3.2, 0.14, mats.windowFrame);
+          cube(windowGroup, 0.3, 2.6, -7.6, 0.18, 3.2, 0.14, mats.windowFrame);
+          cube(windowGroup, 4.5, 2.6, -7.6, 0.18, 3.2, 0.14, mats.windowFrame);
+          cube(windowGroup, 2.4, 1.05, -7.5, 4.4, 0.25, 0.5, mats.shelf);
+
+          // Rug under the desk with a border.
+          cube(room, 0, 0.03, -0.6, 8, 0.05, 5.4, mats.rug, false, true);
+          cube(room, 0, 0.04, -0.6, 8.6, 0.05, 6, mats.rugEdge, false, true);
+          cube(room, 0, 0.05, -0.6, 7.4, 0.05, 5, mats.rug, false, true);
+        }
+
+        function addDesk() {
+          cube(room, 0, 1.4, -3.4, 6, 0.24, 2.2, mats.desk);
+          cube(room, -2.6, 0.7, -4.2, 0.5, 1.4, 0.5, mats.deskDark);
+          cube(room, 2.6, 0.7, -4.2, 0.5, 1.4, 0.5, mats.deskDark);
+          cube(room, -2.6, 0.7, -2.6, 0.5, 1.4, 0.5, mats.deskDark);
+          cube(room, 2.6, 0.7, -2.6, 0.5, 1.4, 0.5, mats.deskDark);
+
+          // Monitor with a glowing screen.
+          cube(room, 0, 1.55, -3.9, 0.14, 0.55, 0.14, mats.monitor);
+          cube(room, 0, 1.42, -3.86, 0.9, 0.16, 0.7, mats.monitor);
+          cube(room, 0, 2.05, -4.0, 2.1, 1.2, 0.1, mats.monitor);
+          cube(room, 0, 2.05, -3.94, 1.9, 1.05, 0.06, mats.screen, false, true);
+
+          // Keyboard, mouse and pad.
+          cube(room, 0, 1.54, -2.6, 1.5, 0.06, 0.5, mats.pad, false, true);
+          cube(room, 0, 1.6, -2.6, 1.2, 0.07, 0.36, mats.plate);
+          cube(room, 1.3, 1.58, -2.5, 0.3, 0.09, 0.42, mats.plate);
+
+          // Coffee cup with gentle steam (animated softly).
+          cube(room, -2.0, 1.62, -3.0, 0.46, 0.3, 0.46, mats.coffee);
+          cube(
+            room,
+            -2.0,
+            1.79,
+            -3.0,
+            0.38,
+            0.04,
+            0.38,
+            mats.plate,
+            false,
+            false,
+          );
+          steamSprite = new THREE.Mesh(boxGeo, mats.steam);
+          steamSprite.position.set(-2.0, 2.1, -3.0);
+          steamSprite.scale.set(0.12, 0.4, 0.12);
+          room.add(steamSprite);
+
+          // Desk lamp: pole, warm shade and glowing bulb.
+          cube(room, 2.2, 1.56, -3.9, 0.42, 0.08, 0.42, mats.lampBase);
+          cube(room, 2.2, 2.1, -3.9, 0.1, 1.1, 0.1, mats.lampBase);
+          cube(room, 2.2, 2.62, -3.75, 0.8, 0.42, 0.7, mats.lampShade);
+          cube(
+            room,
+            2.2,
+            2.5,
+            -3.68,
+            0.5,
+            0.24,
+            0.4,
+            mats.lampWarm,
+            false,
             false,
           );
 
-          const boardText = makeSign("ROADMAP", "#2074a8", "#f5fbff");
-          boardText.position.set(-15.8, 2.2, 5.2);
-          boardText.rotation.y = Math.PI / 2;
-          boardText.scale.set(0.8, 0.8, 0.8);
-          office.add(boardText);
+          // Chair pulled aside so the desk surface stays visible.
+          cube(room, -1.9, 0.55, 0.1, 1.1, 0.14, 1.1, mats.chair);
+          cube(room, -1.9, 0.3, 0.1, 0.25, 0.5, 0.25, mats.deskDark);
+          cube(room, -1.9, 1.0, 0.65, 1.1, 1.2, 0.16, mats.chair);
+          cube(room, -2.4, 0.85, 0.2, 0.12, 0.7, 0.5, mats.chair);
+          cube(room, -1.4, 0.85, 0.2, 0.12, 0.7, 0.5, mats.chair);
         }
 
-        function addCoffeeArea() {
-          cube(office, 23.6, 0.55, 13.8, 5.4, 0.3, 1.6, mats.deskDark);
-          cube(office, 22.1, 1.18, 13.7, 0.9, 0.75, 0.75, mats.monitor);
-          cube(office, 24.1, 1.05, 13.7, 0.8, 0.5, 0.7, mats.coffee);
-          cube(office, 26.1, 1.35, 13.55, 0.8, 1.25, 0.8, mats.metal);
-          for (let i = 0; i < 5; i++) {
-            cube(
-              office,
-              20.6 + i * 1.05,
-              0.95,
-              12.75,
-              0.26,
-              0.28,
-              0.26,
-              mats.screenGreen,
-            );
-          }
-        }
-
-        function addDiscussionArea() {
-          const spots = [
-            [14, 12],
-            [16.3, 11.2],
-            [13.6, 14.2],
-            [17.2, 14],
-          ];
-          cube(office, 15.5, 0.36, 12.8, 2.3, 0.22, 1.5, mats.deskDark);
-          spots.forEach(([x, z], i) => {
-            cube(
-              office,
-              x,
-              0.42,
-              z,
-              1.3,
-              0.24,
-              1.0,
-              i % 2 ? mats.chair : mats.metal,
-            );
-          });
-          cube(office, 15.5, 1.05, 12.8, 0.6, 0.42, 0.6, mats.plant);
-        }
-
-        function addPlantsAndCabinets() {
-          const plants = [
-            [-26, -16],
-            [-2, -16],
-            [25, -16],
-            [-26, 16],
-            [2, 16],
-            [27, 5],
-            [10, -16],
-            [-9, 15.5],
-          ];
-          plants.forEach(([x, z]) => addPlant(x, z));
-          [-12, -8, -4, 0, 4].forEach((x) => {
-            cube(office, x, 0.9, 17.2, 1.5, 1.8, 0.72, mats.metal);
-            cube(office, x, 1.4, 16.82, 1.1, 0.08, 0.08, mats.monitor);
-          });
-          cube(office, -7, 2.2, 15.75, 6, 2.2, 0.14, mats.whiteboard);
-          const data = makeSign("DATA", "#10243a", "#83e8ff");
-          data.position.set(-7, 2.4, 15.64);
-          office.add(data);
-          const ai = makeSign("AI", "#102b1f", "#8dffb0");
-          ai.position.set(5.2, 2.45, 15.64);
-          ai.scale.set(0.8, 0.8, 0.8);
-          office.add(ai);
-          const product = makeSign("ATV", "#34270f", "#ffdb76");
-          product.position.set(14.2, 2.45, 15.64);
-          product.scale.set(0.8, 0.8, 0.8);
-          office.add(product);
-        }
-
-        function addPlant(x, z) {
-          cube(office, x, 0.35, z, 0.75, 0.7, 0.75, mats.pot);
-          cube(office, x, 1.05, z, 0.35, 0.7, 0.35, mats.plantDark);
-          cube(office, x - 0.34, 1.45, z, 0.55, 0.55, 0.55, mats.plant);
-          cube(office, x + 0.34, 1.35, z + 0.2, 0.5, 0.5, 0.5, mats.plant);
-          cube(office, x, 1.72, z - 0.24, 0.62, 0.5, 0.62, mats.plant);
-        }
-
-        function addCorridorMarkers() {
-          for (let x = -24; x <= 24; x += 4) {
-            cube(
-              office,
-              x,
-              0.04,
-              -2.1,
-              1.6,
-              0.03,
-              0.12,
-              mats.metal,
-              false,
-              false,
-            );
-            cube(
-              office,
-              x,
-              0.04,
-              10.8,
-              1.6,
-              0.03,
-              0.12,
-              mats.metal,
-              false,
-              false,
-            );
-          }
-          for (let z = -14; z <= 14; z += 4) {
-            cube(
-              office,
-              -1.2,
-              0.045,
-              z,
-              0.12,
-              0.03,
-              1.5,
-              mats.metal,
-              false,
-              false,
-            );
-          }
-        }
-
-        const workstations = [];
-        [-11, -5, 1, 7].forEach((z, row) => {
-          [-20, -13, -6, 5, 12, 19].forEach((x) => {
-            const flip = row % 2 === 1;
-            workstations.push({
-              x,
-              z: z - (flip ? -1 : 1) * 1.9,
-              faceZ: z,
-              kind: "work",
-            });
-          });
-        });
-
-        const meetingSpots = [
-          { x: -25, z: 8.1, kind: "meeting" },
-          { x: -23, z: 11.9, kind: "meeting" },
-          { x: -20, z: 8.1, kind: "meeting" },
-          { x: -18, z: 11.9, kind: "meeting" },
-          { x: -22, z: 13.4, kind: "meeting" },
-        ];
-
-        const coffeeSpots = [
-          { x: 22, z: 11.1, kind: "coffee" },
-          { x: 24, z: 11.4, kind: "coffee" },
-          { x: 26, z: 11.2, kind: "coffee" },
-        ];
-
-        const talkSpots = [
-          { x: 14.2, z: 10.6, kind: "talk" },
-          { x: 16.5, z: 10.7, kind: "talk" },
-          { x: 12.8, z: 13.6, kind: "talk" },
-          { x: 18.2, z: 13.6, kind: "talk" },
-          { x: 2.0, z: -1.8, kind: "talk" },
-          { x: -10, z: -1.8, kind: "talk" },
-        ];
-
-        const whiteboardSpots = [
-          { x: -13.5, z: 5.2, kind: "urgent" },
-          { x: -7, z: 13.7, kind: "urgent" },
-          { x: 5.2, z: 13.7, kind: "urgent" },
-        ];
-
-        const allTargets = [
-          ...workstations,
-          ...meetingSpots,
-          ...coffeeSpots,
-          ...talkSpots,
-          ...whiteboardSpots,
-        ];
-        const corridorPoints = [
-          { x: -24, z: -2 },
-          { x: -14, z: -2 },
-          { x: -4, z: -2 },
-          { x: 6, z: -2 },
-          { x: 16, z: -2 },
-          { x: 24, z: -2 },
-          { x: -24, z: 10.8 },
-          { x: -12, z: 10.8 },
-          { x: 0, z: 10.8 },
-          { x: 12, z: 10.8 },
-          { x: 24, z: 10.8 },
-        ];
-
-        const employees = [];
-        const names = [
-          "Alex",
-          "Kevin",
-          "Lily",
-          "Mia",
-          "Jason",
-          "Tony",
-          "Emma",
-          "Leo",
-          "Nora",
-          "Ivy",
-          "Ryan",
-          "Grace",
-          "Owen",
-          "Zoe",
-          "Ethan",
-          "Ava",
-          "Noah",
-          "Ruby",
-          "Ben",
-          "Chloe",
-          "Max",
-          "Ella",
-          "Oscar",
-          "Nina",
-          "Lucas",
-          "Hana",
-          "Wenjuan",
-          "Mark",
-        ];
-        const shirtColors = [
-          0x58a6ff, 0x63d297, 0xffc857, 0xff7aa2, 0x9f86ff, 0x66d9e8, 0xf48c52,
-          0xb9f26d,
-        ];
-
-        function createEmployee(name, workstation, index) {
-          const isWenjuan = name === "Wenjuan";
-          const group = new THREE.Group();
-          group.position.set(workstation.x, 0, workstation.z);
-          scene.add(group);
-
-          const shirt = new THREE.MeshStandardMaterial({
-            color: isWenjuan
-              ? 0xffcf47
-              : shirtColors[index % shirtColors.length],
-            roughness: 0.74,
-          });
-          const pants = new THREE.MeshStandardMaterial({
-            color: isWenjuan ? 0x26324a : 0x293548,
-            roughness: 0.82,
-          });
-          const hair = new THREE.MeshStandardMaterial({
-            color: isWenjuan
-              ? 0x111318
-              : [0x20232a, 0x5b3828, 0x735035, 0x111827][index % 4],
-            roughness: 0.9,
-          });
-
-          const body = cube(group, 0, 1.08, 0, 0.62, 0.9, 0.42, shirt);
-          const head = cube(group, 0, 1.86, 0, 0.56, 0.56, 0.56, mats.skin);
-          const hairMesh = cube(group, 0, 2.18, -0.02, 0.58, 0.18, 0.58, hair);
-          const leftArm = cube(group, -0.48, 1.08, 0, 0.18, 0.78, 0.2, shirt);
-          const rightArm = cube(group, 0.48, 1.08, 0, 0.18, 0.78, 0.2, shirt);
-          const leftLeg = cube(group, -0.18, 0.38, 0, 0.22, 0.72, 0.22, pants);
-          const rightLeg = cube(group, 0.18, 0.38, 0, 0.22, 0.72, 0.22, pants);
-
-          const label = makeTextSprite(isWenjuan ? "WENJUAN" : name, {
-            color: isWenjuan ? "#141007" : "#f8fbff",
-            bg: isWenjuan ? "rgba(255,226,96,0.92)" : "rgba(17,24,39,0.72)",
-            border: isWenjuan
-              ? "rgba(255,255,255,0.92)"
-              : "rgba(255,255,255,0.18)",
-            fontSize: isWenjuan ? 38 : 32,
-            scaleX: isWenjuan ? 3.25 : 2.55,
-            scaleY: isWenjuan ? 1.08 : 0.9,
-          });
-          label.position.set(0, 2.82, 0);
-          group.add(label);
-
-          const bubble = makeTextSprite("Busy!", {
-            color: "#111827",
-            bg: "rgba(255,255,255,0.92)",
-            border: "rgba(255,207,71,0.95)",
-            fontSize: 30,
-            scaleX: 3.1,
-            scaleY: 0.95,
-          });
-          bubble.position.set(0, 3.75, 0);
-          bubble.visible = false;
-          group.add(bubble);
-
-          const file = cube(
-            group,
-            0.72,
-            1.1,
-            0.06,
-            0.06,
-            0.42,
-            0.34,
-            mats.whiteboard,
-          );
-          file.visible = isWenjuan;
-
-          const employee = {
-            name,
-            isWenjuan,
-            group,
-            parts: {
-              body,
-              head,
-              hairMesh,
-              leftArm,
-              rightArm,
-              leftLeg,
-              rightLeg,
-              file,
-            },
-            home: workstation,
-            target: workstation,
-            state: "WORKING",
-            stateTimer: rand(isWenjuan ? 1 : 5, isWenjuan ? 2.3 : 13),
-            speed: isWenjuan ? 4.0 : rand(1.25, 1.85),
-            walkPhase: Math.random() * Math.PI * 2,
-            bubble,
-            bubbleTimer: 0,
-            nextBubble: rand(1.5, 4.2),
-            path: [],
-            pauseLean: Math.random() * Math.PI * 2,
-            lastTrail: 0,
-            statusText: isWenjuan ? "BUSY" : "WORKING",
-          };
-
-          facePoint(
-            employee,
-            workstation.faceZ !== undefined ? workstation.x : 0,
-            workstation.faceZ || 0,
-          );
-          employees.push(employee);
-          return employee;
-        }
-
-        function assignInitialEmployees() {
-          names.forEach((name, i) => {
-            const station =
-              name === "Wenjuan"
-                ? workstations[14]
-                : workstations[i % workstations.length];
-            const e = createEmployee(name, station, i);
-            if (i % 7 === 0 && name !== "Wenjuan") {
-              setDestination(e, pick(meetingSpots), "MEETING");
-            } else if (i % 5 === 0 && name !== "Wenjuan") {
-              setDestination(e, pick(talkSpots), "TALKING");
-            }
-          });
-        }
-
-        function pick(arr) {
-          return arr[Math.floor(Math.random() * arr.length)];
-        }
-
-        function rand(min, max) {
-          return min + Math.random() * (max - min);
-        }
-
-        function chance(p) {
-          return Math.random() < p;
-        }
-
-        function facePoint(employee, x, z) {
-          const dx = x - employee.group.position.x;
-          const dz = z - employee.group.position.z;
-          if (Math.abs(dx) + Math.abs(dz) > 0.001) {
-            employee.group.rotation.y = Math.atan2(dx, dz);
-          }
-        }
-
-        function setDestination(employee, target, stateHint) {
-          employee.target = target;
-          employee.state = "WALKING";
-          employee.nextStateHint = stateHint || target.kind || "WORKING";
-          employee.path = buildPath(employee.group.position, target);
-          employee.statusText = employee.isWenjuan
-            ? statusForTarget(target, true)
-            : "WALKING";
-          if (employee.isWenjuan) {
-            employee.parts.file.visible = chance(0.42);
-            maybeShowBubble(employee, true);
-          }
-        }
-
-        function buildPath(from, to) {
-          const path = [];
-          const useCorridor =
-            Math.random() > 0.22 || Math.abs(from.z - to.z) > 6;
-          if (useCorridor) {
-            const nearestA = nearestCorridor(from.x, from.z);
-            const nearestB = nearestCorridor(to.x, to.z);
-            path.push({ x: nearestA.x, z: nearestA.z });
-            if (
-              Math.abs(nearestA.x - nearestB.x) +
-                Math.abs(nearestA.z - nearestB.z) >
-              2
-            ) {
-              if (Math.abs(nearestA.z - nearestB.z) > 1) {
-                path.push({ x: nearestA.x, z: nearestB.z });
-              }
-              path.push({ x: nearestB.x, z: nearestB.z });
-            }
-          }
-          path.push({ x: to.x, z: to.z });
-          return path;
-        }
-
-        function nearestCorridor(x, z) {
-          let best = corridorPoints[0];
-          let bestDist = Infinity;
-          corridorPoints.forEach((p) => {
-            const d = (p.x - x) ** 2 + (p.z - z) ** 2;
-            if (d < bestDist) {
-              best = p;
-              bestDist = d;
-            }
-          });
-          return best;
-        }
-
-        function statusForTarget(target, wenjuan) {
-          if (!wenjuan)
-            return target.kind === "meeting"
-              ? "MEETING"
-              : target.kind === "coffee"
-                ? "COFFEE"
-                : "TALKING";
-          if (target.kind === "meeting")
-            return chance(0.55) ? "MEETING" : "RUNNING";
-          if (target.kind === "coffee") return "COFFEE";
-          if (target.kind === "urgent") return chance(0.65) ? "URGENT" : "BUSY";
-          if (target.kind === "talk")
-            return chance(0.5) ? "TALKING" : "RUNNING";
-          return chance(0.5) ? "BUSY" : "RUNNING";
-        }
-
-        function chooseNextTarget(employee) {
-          if (employee.isWenjuan) {
-            const options = [
-              employee.home,
-              pick(meetingSpots),
-              pick(whiteboardSpots),
-              pick(coffeeSpots),
-              pick(talkSpots),
-              pick(workstations),
-              pick(talkSpots),
+        function addBookshelf() {
+          // Tall shelf on the left wall.
+          const sx = -10.3;
+          for (let s = 0; s < 4; s++) {
+            const y = 0.5 + s * 1.4;
+            cube(room, sx, y, 1.2, 0.6, 0.1, 5, mats.shelf);
+            // Books on each shelf: alternating colors and heights.
+            const bookMats = [
+              mats.bookA,
+              mats.bookB,
+              mats.bookC,
+              mats.bookD,
+              mats.bookE,
             ];
-            return options[Math.floor(Math.random() * options.length)];
-          }
-
-          const r = Math.random();
-          if (r < 0.48) return employee.home;
-          if (r < 0.64) return pick(talkSpots);
-          if (r < 0.78) return pick(coffeeSpots);
-          if (r < 0.9) return pick(meetingSpots);
-          return pick(workstations);
-        }
-
-        function arrive(employee) {
-          const kind = employee.target.kind || "work";
-          if (kind === "work") employee.state = "WORKING";
-          else if (kind === "meeting") employee.state = "MEETING";
-          else if (kind === "coffee") employee.state = "COFFEE";
-          else if (kind === "urgent") employee.state = "URGENT";
-          else employee.state = "TALKING";
-
-          if (employee.target.faceZ !== undefined) {
-            facePoint(employee, employee.target.x, employee.target.faceZ);
-          }
-
-          if (employee.isWenjuan) {
-            employee.stateTimer = rand(0.65, 2.2);
-            employee.statusText = statusForTarget(employee.target, true);
-            maybeShowBubble(employee, true);
-          } else {
-            employee.stateTimer =
-              kind === "work" ? rand(8, 15) : rand(2.6, 6.2);
-            employee.statusText = employee.state;
-          }
-          relaxPose(employee);
-        }
-
-        function updateEmployee(employee, dt, elapsed) {
-          employee.stateTimer -= dt;
-          employee.nextBubble -= dt;
-
-          if (employee.isWenjuan && employee.nextBubble <= 0) {
-            maybeShowBubble(employee, false);
-            employee.nextBubble = rand(2.2, 5.8);
-          }
-
-          if (employee.bubbleTimer > 0) {
-            employee.bubbleTimer -= dt;
-            employee.bubble.visible = employee.bubbleTimer > 0;
-            employee.bubble.position.y = 3.75 + Math.sin(elapsed * 5) * 0.05;
-          }
-
-          if (employee.state === "WALKING") {
-            moveEmployee(employee, dt, elapsed);
-          } else {
-            idleAnimate(employee, dt, elapsed);
-            if (employee.stateTimer <= 0) {
-              setDestination(employee, chooseNextTarget(employee));
+            for (let i = 0; i < 7; i++) {
+              if (s === 2 && i === 3) continue;
+              const h = 0.7 + ((i * 7 + s * 3) % 4) * 0.12;
+              cube(
+                room,
+                sx + 0.12,
+                y + h / 2 + 0.05,
+                -1.0 + i * 0.75,
+                0.42,
+                h,
+                0.62,
+                bookMats[(i + s) % 5],
+              );
+            }
+            if (s === 2) {
+              // A small plant and a horizontal stack where the gap is.
+              cube(
+                room,
+                sx + 0.12,
+                y + 0.55,
+                -1.0 + 3 * 0.75,
+                0.36,
+                0.5,
+                0.36,
+                mats.pot,
+              );
+              cube(
+                room,
+                sx + 0.12,
+                y + 0.95,
+                -1.0 + 3 * 0.75,
+                0.3,
+                0.3,
+                0.3,
+                mats.plantDark,
+              );
+              cube(room, sx + 0.12, y + 0.12, 1.3, 0.5, 0.18, 0.7, mats.bookC);
+              cube(
+                room,
+                sx + 0.12,
+                y + 0.32,
+                1.35,
+                0.44,
+                0.2,
+                0.62,
+                mats.bookB,
+              );
             }
           }
-        }
+          cube(room, sx, 0.25, 1.2, 0.7, 0.5, 5.4, mats.shelf);
+          // Side rails stop the shelves reading as floating planks.
+          cube(room, sx + 0.2, 3.05, -1.35, 0.2, 6, 0.24, mats.deskDark);
+          cube(room, sx + 0.2, 3.05, 3.75, 0.2, 6, 0.24, mats.deskDark);
 
-        function moveEmployee(employee, dt, elapsed) {
-          if (!employee.path.length) {
-            arrive(employee);
-            return;
-          }
-
-          const next = employee.path[0];
-          const pos = employee.group.position;
-          const dx = next.x - pos.x;
-          const dz = next.z - pos.z;
-          const dist = Math.hypot(dx, dz);
-          const step = employee.speed * dt;
-
-          if (dist <= step) {
-            pos.x = next.x;
-            pos.z = next.z;
-            employee.path.shift();
-            if (!employee.path.length) arrive(employee);
-          } else {
-            pos.x += (dx / dist) * step;
-            pos.z += (dz / dist) * step;
-            const targetAngle = Math.atan2(dx, dz);
-            employee.group.rotation.y = lerpAngle(
-              employee.group.rotation.y,
-              targetAngle,
-              0.18,
-            );
-            walkPose(employee, elapsed);
-            if (employee.isWenjuan && elapsed - employee.lastTrail > 0.12) {
-              spawnTrail(pos.x, pos.z);
-              employee.lastTrail = elapsed;
+          // A short shelf near the window with stacked books and a plant.
+          const sx2 = 6.6;
+          const shelfBooks = [
+            mats.bookA,
+            mats.bookB,
+            mats.bookC,
+            mats.bookD,
+            mats.bookE,
+          ];
+          for (let s = 0; s < 3; s++) {
+            cube(room, sx2, 0.5 + s * 1.3, -6.6, 3.2, 0.1, 0.7, mats.shelf);
+            for (let i = 0; i < 3; i++) {
+              if (s === 2 && i === 2) continue;
+              cube(
+                room,
+                sx2 - 1.2 + i * 0.65,
+                0.9 + s * 1.3,
+                -6.6,
+                0.55,
+                0.75,
+                0.55,
+                shelfBooks[(i + s) % 5],
+              );
             }
           }
+          // Side panels make the shelf read as furniture, not floating planks.
+          cube(room, sx2 - 1.5, 2.0, -6.6, 0.16, 4.2, 0.8, mats.deskDark);
+          cube(room, sx2 + 1.5, 2.0, -6.6, 0.16, 4.2, 0.8, mats.deskDark);
+          cube(room, sx2, 0.25, -6.6, 3.4, 0.5, 0.9, mats.shelf);
         }
 
-        function lerpAngle(a, b, t) {
-          let diff = ((b - a + Math.PI) % (Math.PI * 2)) - Math.PI;
-          if (diff < -Math.PI) diff += Math.PI * 2;
-          return a + diff * t;
+        function addFloorExtras() {
+          // Potted plant beside the desk.
+          const px = 4.6,
+            pz = -2.2;
+          cube(room, px, 0.35, pz, 0.75, 0.7, 0.75, mats.pot);
+          cube(room, px, 1.05, pz, 0.35, 0.7, 0.35, mats.plantDark);
+          cube(room, px - 0.34, 1.45, pz, 0.55, 0.55, 0.55, mats.plant);
+          cube(room, px + 0.34, 1.35, pz + 0.2, 0.5, 0.5, 0.5, mats.plant);
+          cube(room, px, 1.72, pz - 0.24, 0.62, 0.5, 0.62, mats.plant);
+
+          // A second plant softens the corner on the other side.
+          cube(room, -8.4, 0.3, 5.4, 0.7, 0.6, 0.7, mats.pot);
+          cube(room, -8.4, 0.85, 5.4, 0.35, 0.5, 0.35, mats.plantDark);
+          cube(room, -8.4, 1.2, 5.4, 0.7, 0.4, 0.7, mats.plant);
+
+          // A short stack of books on the floor.
+          cube(room, -7.6, 0.16, -3.6, 1.1, 0.3, 0.8, mats.bookA);
+          cube(room, -7.6, 0.48, -3.6, 0.95, 0.32, 0.7, mats.bookB);
+          cube(room, -7.6, 0.82, -3.6, 0.8, 0.3, 0.6, mats.bookC);
+          cube(room, -7.6, 1.14, -3.6, 0.6, 0.26, 0.5, mats.bookE);
+
+          // Wall nameplate left of the window.
+          const sign = makeSign("HVIPER");
+          sign.position.set(-4.2, 3.9, -7.62);
+          room.add(sign);
         }
 
-        function walkPose(employee, elapsed) {
-          employee.walkPhase += 0.23 * employee.speed;
-          const swing = Math.sin(employee.walkPhase) * 0.55;
-          employee.parts.leftLeg.rotation.x = swing;
-          employee.parts.rightLeg.rotation.x = -swing;
-          employee.parts.leftArm.rotation.x = -swing * 0.62;
-          employee.parts.rightArm.rotation.x = swing * 0.62;
-          employee.group.position.y =
-            Math.abs(Math.sin(employee.walkPhase * 2)) * 0.045;
-          employee.parts.body.rotation.z = employee.isWenjuan
-            ? Math.sin(elapsed * 12) * 0.035
-            : 0;
-          employee.parts.file.visible =
-            employee.isWenjuan && employee.parts.file.visible;
-        }
-
-        function idleAnimate(employee, dt, elapsed) {
-          const bob =
-            Math.sin(
-              elapsed * (employee.isWenjuan ? 6 : 2.5) + employee.pauseLean,
-            ) * 0.018;
-          employee.group.position.y = bob;
-          employee.parts.leftLeg.rotation.x *= 0.78;
-          employee.parts.rightLeg.rotation.x *= 0.78;
-          employee.parts.leftArm.rotation.x =
-            Math.sin(elapsed * 2.2 + employee.pauseLean) * 0.08;
-          employee.parts.rightArm.rotation.x =
-            Math.sin(elapsed * 2.1 + employee.pauseLean + 1) * 0.08;
-          employee.parts.body.rotation.z =
-            employee.state === "WORKING"
-              ? Math.sin(elapsed * 2 + employee.pauseLean) * 0.02
-              : 0;
-          employee.parts.file.visible =
-            employee.isWenjuan &&
-            (employee.state === "URGENT" || employee.state === "RUNNING") &&
-            chance(0.02)
-              ? true
-              : employee.parts.file.visible;
-        }
-
-        function relaxPose(employee) {
-          employee.parts.leftLeg.rotation.x = 0;
-          employee.parts.rightLeg.rotation.x = 0;
-          employee.parts.leftArm.rotation.x = 0;
-          employee.parts.rightArm.rotation.x = 0;
-          employee.parts.body.rotation.z = 0;
-        }
-
-        const bubbleMessages = [
-          "Meeting!",
-          "Urgent!",
-          "TODO +1",
-          "Data issue!",
-          "On my way",
-          "Checking...",
-          "Another meeting",
-          "Busy!",
-          "Deadline!",
-        ];
-
-        function maybeShowBubble(employee, force) {
-          if (!employee.isWenjuan) return;
-          if (!force && !chance(0.52)) return;
-          const msg = pick(bubbleMessages);
-          const sprite = employee.bubble;
-          const texture = makeCanvasTexture((ctx, w, h) => {
-            ctx.clearRect(0, 0, w, h);
-            ctx.fillStyle = "rgba(255,255,255,0.94)";
-            ctx.strokeStyle = "rgba(255,207,71,0.95)";
-            ctx.lineWidth = 5;
-            roundRect(ctx, 8, 14, w - 16, h - 28, 14);
-            ctx.fill();
-            ctx.stroke();
-            ctx.fillStyle = "#111827";
-            ctx.font = "900 29px Arial";
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-            ctx.fillText(msg, w / 2, h / 2 + 2);
-          });
-          sprite.material.map.dispose();
-          sprite.material.map = texture;
-          sprite.material.needsUpdate = true;
-          sprite.visible = true;
-          employee.bubbleTimer = rand(1, 1.8);
-        }
-
-        const trailPool = [];
-        for (let i = 0; i < 28; i++) {
-          const trail = new THREE.Mesh(
-            new THREE.BoxGeometry(0.18, 0.18, 0.18),
-            new THREE.MeshBasicMaterial({
-              color: 0xffe16b,
-              transparent: true,
-              opacity: 0,
-            }),
-          );
-          trail.visible = false;
-          scene.add(trail);
-          trailPool.push({ mesh: trail, life: 0, maxLife: 1 });
-        }
-
-        function spawnTrail(x, z) {
-          const t = trailPool.find((item) => item.life <= 0);
-          if (!t) return;
-          t.life = 0.55;
-          t.maxLife = 0.55;
-          t.mesh.visible = true;
-          t.mesh.position.set(
-            x + rand(-0.18, 0.18),
-            0.24 + rand(0, 0.45),
-            z + rand(-0.18, 0.18),
-          );
-          t.mesh.scale.setScalar(rand(0.55, 1.2));
-          t.mesh.material.opacity = 0.55;
-        }
-
-        function updateTrails(dt) {
-          trailPool.forEach((t) => {
-            if (t.life <= 0) return;
-            t.life -= dt;
-            t.mesh.position.y += dt * 0.5;
-            t.mesh.material.opacity = Math.max(0, (t.life / t.maxLife) * 0.5);
-            if (t.life <= 0) t.mesh.visible = false;
-          });
-        }
-
-        buildOffice();
-        assignInitialEmployees();
-        employeeCountEl.textContent = String(employees.length);
-
-        const wenjuan = employees.find((e) => e.isWenjuan);
-        const clock = new THREE.Clock();
-        let followTimer = 0;
-        let followActive = false;
-
-        findButton.addEventListener("click", () => {
-          if (reducedMotion.matches) {
-            controls.target.set(
-              wenjuan.group.position.x,
-              1.1,
-              wenjuan.group.position.z,
-            );
-            camera.position
-              .copy(controls.target)
-              .add(new THREE.Vector3(8.5, 7.8, 8.5));
-            controls.update();
-            renderer.render(scene, camera);
-            findButton.textContent = "Wenjuan located";
-            return;
-          }
-          followTimer = 4.4;
-          followActive = true;
-          findButton.textContent = "Following Wenjuan";
-        });
-
-        controls.addEventListener("start", () => {
-          if (followTimer < 4.2) {
-            followActive = false;
-            followTimer = 0;
-            findButton.textContent = "Find Wenjuan";
-          }
-        });
-
-        function updateFollow(dt) {
-          if (!followActive) return;
-          followTimer -= dt;
-          const target = new THREE.Vector3(
-            wenjuan.group.position.x,
-            1.1,
-            wenjuan.group.position.z,
-          );
-          const camTarget = target
-            .clone()
-            .add(new THREE.Vector3(8.5, 7.8, 8.5));
-          controls.target.lerp(target, 0.08);
-          camera.position.lerp(camTarget, 0.055);
-          if (followTimer <= 0) {
-            followActive = false;
-            findButton.textContent = "Find Wenjuan";
-          }
-        }
-
-        function updateHud() {
-          const state = wenjuan.statusText || wenjuan.state;
-          wenjuanStatusEl.textContent = state === "WALKING" ? "RUNNING" : state;
-        }
+        let steamSprite;
+        buildRoom();
+        addDesk();
+        addBookshelf();
+        addFloorExtras();
 
         function animate() {
-          const dt = Math.min(clock.getDelta(), 0.05);
-          const elapsed = clock.elapsedTime;
+          const t = clock.getElapsedTime();
           if (!reducedMotion.matches) {
-            employees.forEach((employee) =>
-              updateEmployee(employee, dt, elapsed),
-            );
-            updateTrails(dt);
-            updateFollow(dt);
+            // The lamp glow breathes and the steam drifts; both pause when
+            // reduced motion is requested or the page is hidden.
+            lamp.intensity = 1.5 + Math.sin(t * 1.1) * 0.12;
+            mats.lampWarm.emissiveIntensity = 1.1 + Math.sin(t * 1.1) * 0.15;
+            if (steamSprite) {
+              steamSprite.position.y = 2.0 + Math.sin(t * 1.4) * 0.08;
+              steamSprite.material.opacity = 0.28 + Math.sin(t * 2.2) * 0.12;
+            }
           }
-          updateHud();
           controls.update();
           renderer.render(scene, camera);
         }
 
+        const clock = new THREE.Clock();
+
         function syncMotion() {
           renderer.setAnimationLoop(null);
           controls.enableDamping = !reducedMotion.matches;
-          if (reducedMotion.matches) {
-            followActive = false;
-            followTimer = 0;
-            findButton.textContent = "Find Wenjuan";
-          }
           clock.stop();
           if (document.hidden || renderer.getContext().isContextLost()) return;
           clock.start();
@@ -1440,12 +777,11 @@
         });
 
         syncMotion();
-        findButton.disabled = false;
         loadStatus.hidden = true;
       } catch (error) {
         loadStatus.textContent =
-          "The 3D office could not load. Check that WebGL is enabled and jsDelivr is reachable, then reload. The Blog link is still available.";
-        console.error("Virtual office failed to initialize", error);
+          "虚拟书房加载失败。请检查 WebGL 与网络后重试，或返回博客。";
+        console.error("Virtual study failed to initialize", error);
       }
     </script>
   </body>
