@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>虚拟书房 · Hviper</title>
+    <style>
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: #171310;
+        font-family:
+          "PingFang SC",
+          "Noto Sans SC",
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        color: #f7f1e8;
+      }
+
+      canvas {
+        display: block;
+      }
+
+      #hud {
+        position: fixed;
+        top: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        gap: 28px;
+        padding: 12px 18px;
+        border: 1px solid rgba(255, 235, 205, 0.18);
+        background: rgba(26, 21, 16, 0.58);
+        box-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+        backdrop-filter: blur(14px);
+        border-radius: 8px;
+        pointer-events: none;
+      }
+
+      #hud .title {
+        font-size: 15px;
+        font-weight: 800;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      #hud .sub {
+        margin-top: 4px;
+        color: rgba(240, 228, 208, 0.7);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      #hint {
+        position: fixed;
+        left: 18px;
+        bottom: 16px;
+        z-index: 10;
+        padding: 9px 11px;
+        border: 1px solid rgba(255, 235, 205, 0.13);
+        border-radius: 8px;
+        background: rgba(26, 21, 16, 0.5);
+        color: rgba(240, 228, 208, 0.7);
+        font-size: 12px;
+        backdrop-filter: blur(10px);
+        pointer-events: none;
+      }
+
+      #source {
+        position: fixed;
+        right: 18px;
+        bottom: 16px;
+        z-index: 10;
+        padding: 9px 11px;
+        border: 1px solid rgba(255, 235, 205, 0.13);
+        border-radius: 8px;
+        background: rgba(26, 21, 16, 0.5);
+        color: rgba(240, 228, 208, 0.6);
+        font-size: 12px;
+        backdrop-filter: blur(10px);
+        pointer-events: none;
+        max-width: 44vw;
+      }
+
+      #backToBlog {
+        position: fixed;
+        top: 18px;
+        left: 18px;
+        z-index: 11;
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 14px;
+        border: 1px solid rgba(255, 235, 205, 0.22);
+        border-radius: 8px;
+        background: #241d16;
+        color: #f7f1e8;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      #backToBlog:hover {
+        background: #3a2e22;
+      }
+      :focus-visible {
+        outline: 3px solid #ffd983;
+        outline-offset: 4px;
+      }
+
+      .load-status {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 12;
+        box-sizing: border-box;
+        width: min(400px, calc(100% - 32px));
+        padding: 18px;
+        border-radius: 8px;
+        background: #241d16;
+        text-align: center;
+        line-height: 1.6;
+      }
+
+      @media (max-width: 980px) {
+        #hud {
+          top: 76px;
+          left: 50%;
+          right: auto;
+          transform: translateX(-50%);
+          max-width: calc(100% - 24px);
+          justify-content: center;
+          padding: 10px 14px;
+        }
+
+        #backToBlog {
+          left: 12px;
+        }
+
+        #hint {
+          display: none;
+        }
+
+        #source {
+          right: 12px;
+          bottom: 14px;
+          max-width: 60vw;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a id="backToBlog" href="/">← 返回博客</a>
+    <div id="hud">
+      <div>
+        <div class="title">HVIPER 的书房</div>
+        <div class="sub">欢迎来到我的书房</div>
+      </div>
+    </div>
+    <div id="loadStatus" class="load-status" role="status">
+      正在加载虚拟书房……若持续无响应，请检查网络后重试。
+    </div>
+    <noscript
+      ><div class="load-status">
+        浏览虚拟书房需要启用 JavaScript 与 WebGL，可通过「返回博客」离开本页。
+      </div></noscript
+    >
+    <div id="hint">拖动旋转 · 滚轮缩放 · 右键拖动平移</div>
+    <div id="source">3D 场景基于一段公开分享的 Three.js 体素办公室示例改编</div>
+
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module">
+      const loadStatus = document.getElementById("loadStatus");
+      try {
+        const THREE = await import("three");
+        const { OrbitControls } =
+          await import("three/addons/controls/OrbitControls.js");
+        const reducedMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        );
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x171310);
+        scene.fog = new THREE.Fog(0x171310, 26, 62);
+
+        const renderer = new THREE.WebGLRenderer({
+          antialias: true,
+          powerPreference: "high-performance",
+        });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.domElement.setAttribute("role", "img");
+        renderer.domElement.setAttribute(
+          "aria-label",
+          "Hviper 的三维虚拟书房：木地板、书桌、书架与暖色灯光。拖动旋转，滚轮或双指缩放，右键拖动平移。",
+        );
+        document.body.appendChild(renderer.domElement);
+        renderer.domElement.addEventListener("webglcontextlost", (event) => {
+          event.preventDefault();
+          renderer.setAnimationLoop(null);
+          loadStatus.textContent =
+            "3D 画面因 WebGL 中断而停止。可刷新重试，或返回博客。";
+          loadStatus.hidden = false;
+        });
+
+        const camera = new THREE.PerspectiveCamera(
+          45,
+          window.innerWidth / window.innerHeight,
+          0.1,
+          180,
+        );
+        camera.position.set(12, 6.6, 10.5);
+        if (window.innerWidth < 640) camera.position.set(16.5, 9, 14.5);
+
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.target.set(0, 1.7, -1.4);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.08;
+        controls.minDistance = 6;
+        controls.maxDistance = 26;
+        controls.maxPolarAngle = Math.PI * 0.49;
+        controls.minPolarAngle = Math.PI * 0.12;
+        controls.screenSpacePanning = false;
+        controls.update();
+
+        const hemi = new THREE.HemisphereLight(0xffe7c4, 0x2a2118, 1.6);
+        scene.add(hemi);
+
+        const sun = new THREE.DirectionalLight(0xffd9a8, 2.1);
+        sun.position.set(6, 12, 4);
+        sun.castShadow = true;
+        sun.shadow.mapSize.set(2048, 2048);
+        sun.shadow.camera.left = -18;
+        sun.shadow.camera.right = 18;
+        sun.shadow.camera.top = 18;
+        sun.shadow.camera.bottom = -18;
+        scene.add(sun);
+
+        const fill = new THREE.DirectionalLight(0x9db6d9, 0.45);
+        fill.position.set(-10, 8, -8);
+        scene.add(fill);
+
+        // Cozy lamp beside the desk; its glow breathes slightly when motion
+        // is allowed.
+        const lamp = new THREE.PointLight(0xffb257, 1.5, 16, 2);
+        lamp.position.set(2.6, 2.5, 1.4);
+        scene.add(lamp);
+
+        const mats = {
+          floorWood: new THREE.MeshStandardMaterial({
+            color: 0x8a6440,
+            roughness: 0.86,
+          }),
+          floorWoodAlt: new THREE.MeshStandardMaterial({
+            color: 0x74563a,
+            roughness: 0.88,
+          }),
+          wall: new THREE.MeshStandardMaterial({
+            color: 0xd9c6ab,
+            roughness: 0.85,
+          }),
+          wallWarm: new THREE.MeshStandardMaterial({
+            color: 0xc4a482,
+            roughness: 0.88,
+          }),
+          desk: new THREE.MeshStandardMaterial({
+            color: 0x9c6f44,
+            roughness: 0.8,
+          }),
+          deskDark: new THREE.MeshStandardMaterial({
+            color: 0x63482e,
+            roughness: 0.78,
+          }),
+          shelf: new THREE.MeshStandardMaterial({
+            color: 0x7a5233,
+            roughness: 0.82,
+          }),
+          bookA: new THREE.MeshStandardMaterial({
+            color: 0xa84a3f,
+            roughness: 0.9,
+          }),
+          bookB: new THREE.MeshStandardMaterial({
+            color: 0x3f6ea8,
+            roughness: 0.9,
+          }),
+          bookC: new THREE.MeshStandardMaterial({
+            color: 0xd9a441,
+            roughness: 0.9,
+          }),
+          bookD: new THREE.MeshStandardMaterial({
+            color: 0x4f8a5c,
+            roughness: 0.9,
+          }),
+          bookE: new THREE.MeshStandardMaterial({
+            color: 0x7a5c9e,
+            roughness: 0.9,
+          }),
+          monitor: new THREE.MeshStandardMaterial({
+            color: 0x1b1a18,
+            roughness: 0.55,
+          }),
+          screen: new THREE.MeshStandardMaterial({
+            color: 0x42c7ff,
+            emissive: 0x1d6f9e,
+            emissiveIntensity: 0.85,
+          }),
+          metal: new THREE.MeshStandardMaterial({
+            color: 0x8a97a8,
+            roughness: 0.45,
+            metalness: 0.22,
+          }),
+          plant: new THREE.MeshStandardMaterial({
+            color: 0x49b870,
+            roughness: 0.9,
+          }),
+          plantDark: new THREE.MeshStandardMaterial({
+            color: 0x2b8652,
+            roughness: 0.9,
+          }),
+          pot: new THREE.MeshStandardMaterial({
+            color: 0xb35d3f,
+            roughness: 0.82,
+          }),
+          rug: new THREE.MeshStandardMaterial({
+            color: 0x9e4a4a,
+            roughness: 0.95,
+          }),
+          rugEdge: new THREE.MeshStandardMaterial({
+            color: 0xd9c184,
+            roughness: 0.95,
+          }),
+          coffee: new THREE.MeshStandardMaterial({
+            color: 0x4d3324,
+            roughness: 0.75,
+          }),
+          steam: new THREE.MeshBasicMaterial({
+            color: 0xf4ece0,
+            transparent: true,
+            opacity: 0.4,
+          }),
+          lampWarm: new THREE.MeshStandardMaterial({
+            color: 0xffd9a0,
+            emissive: 0xffb257,
+            emissiveIntensity: 1.1,
+            roughness: 0.6,
+          }),
+          lampShade: new THREE.MeshStandardMaterial({
+            color: 0xe8b46a,
+            roughness: 0.7,
+          }),
+          lampBase: new THREE.MeshStandardMaterial({
+            color: 0x5c5044,
+            roughness: 0.6,
+            metalness: 0.3,
+          }),
+          windowGlass: new THREE.MeshStandardMaterial({
+            color: 0xbfd8e8,
+            transparent: true,
+            opacity: 0.35,
+            roughness: 0.2,
+            metalness: 0.08,
+          }),
+          nightSky: new THREE.MeshStandardMaterial({
+            color: 0x1a2a3c,
+            roughness: 1,
+          }),
+          windowFrame: new THREE.MeshStandardMaterial({
+            color: 0x5c5044,
+            roughness: 0.65,
+          }),
+          chair: new THREE.MeshStandardMaterial({
+            color: 0x5c422e,
+            roughness: 0.85,
+          }),
+          pad: new THREE.MeshStandardMaterial({
+            color: 0x2e2a26,
+            roughness: 0.9,
+          }),
+          plate: new THREE.MeshStandardMaterial({
+            color: 0xe8e2d6,
+            roughness: 0.6,
+          }),
+        };
+
+        const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+        const room = new THREE.Group();
+        scene.add(room);
+
+        function cube(
+          parent,
+          x,
+          y,
+          z,
+          sx,
+          sy,
+          sz,
+          material,
+          cast = true,
+          receive = true,
+        ) {
+          const mesh = new THREE.Mesh(boxGeo, material);
+          mesh.position.set(x, y, z);
+          mesh.scale.set(sx, sy, sz);
+          mesh.castShadow = cast;
+          mesh.receiveShadow = receive;
+          parent.add(mesh);
+          return mesh;
+        }
+
+        function makeCanvasTexture(draw, width = 256, height = 96) {
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          draw(ctx, width, height);
+          const texture = new THREE.CanvasTexture(canvas);
+          texture.colorSpace = THREE.SRGBColorSpace;
+          texture.minFilter = THREE.LinearFilter;
+          texture.magFilter = THREE.NearestFilter;
+          return texture;
+        }
+
+        function makeSign(text, color = "#241d16", bg = "#f7f1e8") {
+          const texture = makeCanvasTexture((ctx, w, h) => {
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = color;
+            ctx.font = "900 30px Arial";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(text, w / 2, h / 2);
+          });
+          return new THREE.Mesh(
+            new THREE.PlaneGeometry(2.4, 0.9),
+            new THREE.MeshBasicMaterial({
+              map: texture,
+              side: THREE.DoubleSide,
+            }),
+          );
+        }
+
+        function buildRoom() {
+          // Wooden plank floor with alternating tones.
+          cube(room, 0, -0.1, 0, 22, 0.2, 16, mats.floorWood, false, true);
+          for (let x = -10; x <= 10; x += 2) {
+            for (let z = -7; z <= 7; z += 2) {
+              const alt = ((x + z) / 2) % 2 === 0;
+              cube(
+                room,
+                x,
+                0.01,
+                z,
+                1.9,
+                0.04,
+                1.9,
+                alt ? mats.floorWoodAlt : mats.floorWood,
+                false,
+                true,
+              );
+            }
+          }
+
+          // Walls: two interior walls, baseboards.
+          cube(room, 0, 3, -8, 22.4, 6, 0.35, mats.wall, false, true);
+          cube(room, -11, 3, 0, 0.35, 6, 16.4, mats.wallWarm, false, true);
+          cube(room, 0, 0.25, -7.8, 22, 0.5, 0.18, mats.deskDark, false, true);
+          cube(room, -10.8, 0.25, 0, 0.18, 0.5, 16, mats.deskDark, false, true);
+
+          // Night window on the back wall with a warm sill.
+          const windowGroup = new THREE.Group();
+          room.add(windowGroup);
+          cube(
+            windowGroup,
+            2.4,
+            2.6,
+            -7.7,
+            4.2,
+            3,
+            0.12,
+            mats.nightSky,
+            false,
+            true,
+          );
+          for (let i = 0; i < 6; i++) {
+            const star = new THREE.Mesh(
+              boxGeo,
+              new THREE.MeshBasicMaterial({ color: 0xf4e3b0 }),
+            );
+            star.position.set(
+              1.3 + (((i * 37) % 33) / 33) * 3.6,
+              1.9 + (((i * 53) % 17) / 17) * 2.4,
+              -7.62,
+            );
+            star.scale.setScalar(0.09 + (i % 3) * 0.035);
+            windowGroup.add(star);
+          }
+          cube(
+            windowGroup,
+            2.4,
+            2.6,
+            -7.66,
+            4.4,
+            3.2,
+            0.08,
+            mats.windowGlass,
+            false,
+            true,
+          );
+          cube(windowGroup, 2.4, 2.6, -7.6, 4.4, 0.18, 0.14, mats.windowFrame);
+          cube(windowGroup, 2.4, 2.6, -7.6, 0.18, 3.2, 0.14, mats.windowFrame);
+          cube(windowGroup, 0.3, 2.6, -7.6, 0.18, 3.2, 0.14, mats.windowFrame);
+          cube(windowGroup, 4.5, 2.6, -7.6, 0.18, 3.2, 0.14, mats.windowFrame);
+          cube(windowGroup, 2.4, 1.05, -7.5, 4.4, 0.25, 0.5, mats.shelf);
+
+          // Rug under the desk with a border.
+          cube(room, 0, 0.03, -0.6, 8, 0.05, 5.4, mats.rug, false, true);
+          cube(room, 0, 0.04, -0.6, 8.6, 0.05, 6, mats.rugEdge, false, true);
+          cube(room, 0, 0.05, -0.6, 7.4, 0.05, 5, mats.rug, false, true);
+        }
+
+        function addDesk() {
+          cube(room, 0, 1.4, -3.4, 6, 0.24, 2.2, mats.desk);
+          cube(room, -2.6, 0.7, -4.2, 0.5, 1.4, 0.5, mats.deskDark);
+          cube(room, 2.6, 0.7, -4.2, 0.5, 1.4, 0.5, mats.deskDark);
+          cube(room, -2.6, 0.7, -2.6, 0.5, 1.4, 0.5, mats.deskDark);
+          cube(room, 2.6, 0.7, -2.6, 0.5, 1.4, 0.5, mats.deskDark);
+
+          // Monitor with a glowing screen.
+          cube(room, 0, 1.55, -3.9, 0.14, 0.55, 0.14, mats.monitor);
+          cube(room, 0, 1.42, -3.86, 0.9, 0.16, 0.7, mats.monitor);
+          cube(room, 0, 2.05, -4.0, 2.1, 1.2, 0.1, mats.monitor);
+          cube(room, 0, 2.05, -3.94, 1.9, 1.05, 0.06, mats.screen, false, true);
+
+          // Keyboard, mouse and pad.
+          cube(room, 0, 1.54, -2.6, 1.5, 0.06, 0.5, mats.pad, false, true);
+          cube(room, 0, 1.6, -2.6, 1.2, 0.07, 0.36, mats.plate);
+          cube(room, 1.3, 1.58, -2.5, 0.3, 0.09, 0.42, mats.plate);
+
+          // Coffee cup with gentle steam (animated softly).
+          cube(room, -2.0, 1.62, -3.0, 0.46, 0.3, 0.46, mats.coffee);
+          cube(
+            room,
+            -2.0,
+            1.79,
+            -3.0,
+            0.38,
+            0.04,
+            0.38,
+            mats.plate,
+            false,
+            false,
+          );
+          steamSprite = new THREE.Mesh(boxGeo, mats.steam);
+          steamSprite.position.set(-2.0, 2.1, -3.0);
+          steamSprite.scale.set(0.12, 0.4, 0.12);
+          room.add(steamSprite);
+
+          // Desk lamp: pole, warm shade and glowing bulb.
+          cube(room, 2.2, 1.56, -3.9, 0.42, 0.08, 0.42, mats.lampBase);
+          cube(room, 2.2, 2.1, -3.9, 0.1, 1.1, 0.1, mats.lampBase);
+          cube(room, 2.2, 2.62, -3.75, 0.8, 0.42, 0.7, mats.lampShade);
+          cube(
+            room,
+            2.2,
+            2.5,
+            -3.68,
+            0.5,
+            0.24,
+            0.4,
+            mats.lampWarm,
+            false,
+            false,
+          );
+
+          // Chair pulled aside so the desk surface stays visible.
+          cube(room, -1.9, 0.55, 0.1, 1.1, 0.14, 1.1, mats.chair);
+          cube(room, -1.9, 0.3, 0.1, 0.25, 0.5, 0.25, mats.deskDark);
+          cube(room, -1.9, 1.0, 0.65, 1.1, 1.2, 0.16, mats.chair);
+          cube(room, -2.4, 0.85, 0.2, 0.12, 0.7, 0.5, mats.chair);
+          cube(room, -1.4, 0.85, 0.2, 0.12, 0.7, 0.5, mats.chair);
+        }
+
+        function addBookshelf() {
+          // Tall shelf on the left wall.
+          const sx = -10.3;
+          for (let s = 0; s < 4; s++) {
+            const y = 0.5 + s * 1.4;
+            cube(room, sx, y, 1.2, 0.6, 0.1, 5, mats.shelf);
+            // Books on each shelf: alternating colors and heights.
+            const bookMats = [
+              mats.bookA,
+              mats.bookB,
+              mats.bookC,
+              mats.bookD,
+              mats.bookE,
+            ];
+            for (let i = 0; i < 7; i++) {
+              if (s === 2 && i === 3) continue;
+              const h = 0.7 + ((i * 7 + s * 3) % 4) * 0.12;
+              cube(
+                room,
+                sx + 0.12,
+                y + h / 2 + 0.05,
+                -1.0 + i * 0.75,
+                0.42,
+                h,
+                0.62,
+                bookMats[(i + s) % 5],
+              );
+            }
+            if (s === 2) {
+              // A small plant and a horizontal stack where the gap is.
+              cube(
+                room,
+                sx + 0.12,
+                y + 0.55,
+                -1.0 + 3 * 0.75,
+                0.36,
+                0.5,
+                0.36,
+                mats.pot,
+              );
+              cube(
+                room,
+                sx + 0.12,
+                y + 0.95,
+                -1.0 + 3 * 0.75,
+                0.3,
+                0.3,
+                0.3,
+                mats.plantDark,
+              );
+              cube(room, sx + 0.12, y + 0.12, 1.3, 0.5, 0.18, 0.7, mats.bookC);
+              cube(
+                room,
+                sx + 0.12,
+                y + 0.32,
+                1.35,
+                0.44,
+                0.2,
+                0.62,
+                mats.bookB,
+              );
+            }
+          }
+          cube(room, sx, 0.25, 1.2, 0.7, 0.5, 5.4, mats.shelf);
+          // Side rails stop the shelves reading as floating planks.
+          cube(room, sx + 0.2, 3.05, -1.35, 0.2, 6, 0.24, mats.deskDark);
+          cube(room, sx + 0.2, 3.05, 3.75, 0.2, 6, 0.24, mats.deskDark);
+
+          // A short shelf near the window with stacked books and a plant.
+          const sx2 = 6.6;
+          const shelfBooks = [
+            mats.bookA,
+            mats.bookB,
+            mats.bookC,
+            mats.bookD,
+            mats.bookE,
+          ];
+          for (let s = 0; s < 3; s++) {
+            cube(room, sx2, 0.5 + s * 1.3, -6.6, 3.2, 0.1, 0.7, mats.shelf);
+            for (let i = 0; i < 3; i++) {
+              if (s === 2 && i === 2) continue;
+              cube(
+                room,
+                sx2 - 1.2 + i * 0.65,
+                0.9 + s * 1.3,
+                -6.6,
+                0.55,
+                0.75,
+                0.55,
+                shelfBooks[(i + s) % 5],
+              );
+            }
+          }
+          // Side panels make the shelf read as furniture, not floating planks.
+          cube(room, sx2 - 1.5, 2.0, -6.6, 0.16, 4.2, 0.8, mats.deskDark);
+          cube(room, sx2 + 1.5, 2.0, -6.6, 0.16, 4.2, 0.8, mats.deskDark);
+          cube(room, sx2, 0.25, -6.6, 3.4, 0.5, 0.9, mats.shelf);
+        }
+
+        function addFloorExtras() {
+          // Potted plant beside the desk.
+          const px = 4.6,
+            pz = -2.2;
+          cube(room, px, 0.35, pz, 0.75, 0.7, 0.75, mats.pot);
+          cube(room, px, 1.05, pz, 0.35, 0.7, 0.35, mats.plantDark);
+          cube(room, px - 0.34, 1.45, pz, 0.55, 0.55, 0.55, mats.plant);
+          cube(room, px + 0.34, 1.35, pz + 0.2, 0.5, 0.5, 0.5, mats.plant);
+          cube(room, px, 1.72, pz - 0.24, 0.62, 0.5, 0.62, mats.plant);
+
+          // A second plant softens the corner on the other side.
+          cube(room, -8.4, 0.3, 5.4, 0.7, 0.6, 0.7, mats.pot);
+          cube(room, -8.4, 0.85, 5.4, 0.35, 0.5, 0.35, mats.plantDark);
+          cube(room, -8.4, 1.2, 5.4, 0.7, 0.4, 0.7, mats.plant);
+
+          // A short stack of books on the floor.
+          cube(room, -7.6, 0.16, -3.6, 1.1, 0.3, 0.8, mats.bookA);
+          cube(room, -7.6, 0.48, -3.6, 0.95, 0.32, 0.7, mats.bookB);
+          cube(room, -7.6, 0.82, -3.6, 0.8, 0.3, 0.6, mats.bookC);
+          cube(room, -7.6, 1.14, -3.6, 0.6, 0.26, 0.5, mats.bookE);
+
+          // Wall nameplate left of the window.
+          const sign = makeSign("HVIPER");
+          sign.position.set(-4.2, 3.9, -7.62);
+          room.add(sign);
+        }
+
+        let steamSprite;
+        buildRoom();
+        addDesk();
+        addBookshelf();
+        addFloorExtras();
+
+        function animate() {
+          const t = clock.getElapsedTime();
+          if (!reducedMotion.matches) {
+            // The lamp glow breathes and the steam drifts; both pause when
+            // reduced motion is requested or the page is hidden.
+            lamp.intensity = 1.5 + Math.sin(t * 1.1) * 0.12;
+            mats.lampWarm.emissiveIntensity = 1.1 + Math.sin(t * 1.1) * 0.15;
+            if (steamSprite) {
+              steamSprite.position.y = 2.0 + Math.sin(t * 1.4) * 0.08;
+              steamSprite.material.opacity = 0.28 + Math.sin(t * 2.2) * 0.12;
+            }
+          }
+          controls.update();
+          renderer.render(scene, camera);
+        }
+
+        const clock = new THREE.Clock();
+
+        function syncMotion() {
+          renderer.setAnimationLoop(null);
+          controls.enableDamping = !reducedMotion.matches;
+          clock.stop();
+          if (document.hidden || renderer.getContext().isContextLost()) return;
+          clock.start();
+          animate();
+          if (!reducedMotion.matches) renderer.setAnimationLoop(animate);
+        }
+
+        controls.addEventListener("change", () => {
+          if (reducedMotion.matches && !document.hidden)
+            renderer.render(scene, camera);
+        });
+        reducedMotion.addEventListener("change", syncMotion);
+        document.addEventListener("visibilitychange", syncMotion);
+        window.addEventListener("pagehide", () =>
+          renderer.setAnimationLoop(null),
+        );
+        window.addEventListener("pageshow", syncMotion);
+
+        window.addEventListener("resize", () => {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+          if (!document.hidden) renderer.render(scene, camera);
+        });
+
+        syncMotion();
+        loadStatus.hidden = true;
+      } catch (error) {
+        loadStatus.textContent =
+          "虚拟书房加载失败。请检查 WebGL 与网络后重试，或返回博客。";
+        console.error("Virtual study failed to initialize", error);
+      }
+    </script>
+  </body>
+</html>
