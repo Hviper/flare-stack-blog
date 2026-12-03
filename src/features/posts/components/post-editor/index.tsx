@@ -4,6 +4,8 @@ import type { JSONContent, Editor as TiptapEditor } from "@tiptap/react";
 import { useCallback, useRef, useState } from "react";
 import { CircleAlert } from "lucide-react";
 import { toast } from "@/lib/toast";
+import { orpcClient } from "@/lib/orpc";
+import { tagsAdminQueryOptions } from "@/features/tags/queries";
 import { Editor } from "@/components/tiptap-editor";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
@@ -42,6 +44,7 @@ export function PostEditor({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [infoOpen, setInfoOpen] = useState(false);
+  const [aiBusy, setAiBusy] = useState(false);
   const closeInfo = useCallback(() => setInfoOpen(false), []);
   const [post, setPost] = useState<PostEditorData>(() => ({
     title: initialData.title,
@@ -236,6 +239,70 @@ export function PostEditor({
       slugTaken={saveError === SLUG_TAKEN_ERROR}
       onPostChange={handlePostChange}
       onGenerateSlug={handleGenerateSlug}
+      aiBusy={aiBusy}
+      onAiGenerate={async (kind) => {
+        const content = editorRef.current?.getText() ?? "";
+        if (!content.trim()) {
+          toast.error(m.editor_ai_empty());
+          return;
+        }
+        setAiBusy(true);
+        try {
+          const result = await orpcClient.posts.admin.aiAssist({
+            kind,
+            content: content.slice(0, 4000),
+          });
+          if (result.status !== "ok") {
+            toast.error(
+              result.status === "quota"
+                ? m.editor_ai_quota()
+                : result.status === "disabled"
+                  ? m.editor_ai_disabled()
+                  : m.editor_ai_failed(),
+            );
+            return;
+          }
+          if (kind === "image" && result.cover) {
+            const cover = result.cover;
+            setPost((current) =>
+              current.coverMediaId === post.coverMediaId
+                ? { ...current, coverMediaId: cover.id, cover }
+                : current,
+            );
+          } else if (kind === "text" && result.summary && result.tags) {
+            const tags = await orpcClient.tags.admin.list({});
+            const ids: number[] = [];
+            for (const raw of result.tags) {
+              const name = raw.trim().slice(0, 50);
+              if (!name) continue;
+              let tag = tags.find(
+                (item) =>
+                  item.name.toLocaleLowerCase() === name.toLocaleLowerCase(),
+              );
+              if (!tag) {
+                tag = await orpcClient.tags.admin.create({ name });
+                tags.push(tag);
+              }
+              ids.push(tag.id);
+            }
+            await queryClient.invalidateQueries({
+              queryKey: tagsAdminQueryOptions().queryKey,
+            });
+            setPost((current) => ({
+              ...current,
+              summary:
+                current.summary === post.summary
+                  ? result.summary!
+                  : current.summary,
+              tagIds: current.tagIds === post.tagIds ? ids : current.tagIds,
+            }));
+          }
+        } catch {
+          toast.error(m.editor_ai_failed());
+        } finally {
+          setAiBusy(false);
+        }
+      }}
     />
   );
 

@@ -35,6 +35,8 @@ import {
   RestorePostRevisionInputSchema,
 } from "@/features/posts/schema/post-revisions.schema";
 import * as DirectVideoService from "@/features/posts/services/direct-video.service";
+import * as AiAssistantService from "@/features/posts/services/ai-assistant.service";
+import { MediaSelectSchema } from "@/features/media/media.schema";
 import * as PostMarkdownService from "@/features/posts/services/post-markdown.service";
 import * as PostRevisionService from "@/features/posts/services/post-revisions.service";
 import * as PostService from "@/features/posts/services/posts.service";
@@ -733,7 +735,31 @@ const deleteRevisions = adminProcedure
     );
   });
 
+const aiAssist = adminProcedure
+  .route({
+    method: "POST",
+    path: "/admin/posts/ai-assist",
+    summary: "Generate post assistance",
+    tags: ["Admin Posts"],
+  })
+  .input(
+    z.strictObject({
+      kind: z.enum(["text", "image"]),
+      content: z.string().min(1).max(100000),
+    }),
+  )
+  .output(
+    z.object({
+      status: z.enum(["disabled", "quota", "failed", "ok"]),
+      summary: z.string().optional(),
+      tags: z.array(z.string()).optional(),
+      cover: MediaSelectSchema.optional(),
+    }),
+  )
+  .handler(({ context, input }) => AiAssistantService.generate(context, input));
+
 export default {
+  aiAssist,
   list: adminList,
   get: adminGet,
   generateSlug,
